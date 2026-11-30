@@ -395,8 +395,7 @@ function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
 
  // 1. 「商品名：」「製品名：」などの明示パターンがあれば優先
  const explicitMatch=(normTitle+' '+normSnippet).match(
-  /(?:商品名|製品名)\s*[:：]\s*([^
-|｜/／。、]{2,40})/
+  /(?:商品名|製品名)\s*[:：]\s*([^\n|｜/／。、]{2,40})/
  );
  if(explicitMatch&&explicitMatch[1]){
   return explicitMatch[1].trim();
