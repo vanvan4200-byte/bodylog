@@ -371,9 +371,12 @@ function normalizeOffProduct(prod){
   if(parsed>0&&parsed<=2000)defaultGrams=parsed;
  }
 
+ const productName=brand&&!name.includes(brand)?`${name}（${brand}）`:name;
+
  return {
   id:`web_${jan||crypto.randomUUID()}`,
-  name:brand&&!name.includes(brand)?`${name}（${brand}）`:name,
+  name:productName,
+  productName,
   jan,
   kcal:Math.max(0,kcal),
   p:Math.max(0,p),
@@ -385,7 +388,49 @@ function normalizeOffProduct(prod){
  };
 }
 
-// Tavily (Cloudflare Workers) の検索結果アイテムから栄養値を抽出
+// タイトルやスニペットから「商品名」を抜き出す
+function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
+ const normTitle=String(rawTitle||'').normalize('NFKC').trim();
+ const normSnippet=String(snippet||'').normalize('NFKC').trim();
+
+ // 1. 「商品名：」「製品名：」などの明示パターンがあれば優先
+ const explicitMatch=(normTitle+' '+normSnippet).match(
+  /(?:商品名|製品名)\s*[:：]\s*([^
+|｜/／。、]{2,40})/
+ );
+ if(explicitMatch&&explicitMatch[1]){
+  return explicitMatch[1].trim();
+ }
+
+ // 2. タイトルから区切り文字以降・記事系ワード・括弧書きを削って商品名に近づける
+ let candidate=normTitle
+  .replace(/\s*[|｜\-–—／/]\s*.*$/u,'')
+  .replace(/[【\[（(][^】\]）)]{0,24}[】\]）)]/gu,'')
+  .replace(
+   /(?:とは[？?]?|徹底解説|完全ガイド|まとめ|ランキング|比較|口コミ|レビュー|栄養成分.*|カロリー.*|成分表.*|の作り方.*|の食べ方.*)$/u,
+   ''
+  )
+  .replace(/\s+/g,' ')
+  .trim();
+
+ if(candidate.length>36){
+  candidate=`${candidate.slice(0,34).trim()}…`;
+ }
+
+ // 3. タイトルから取れなかった場合はスニペット先頭やフォールバックから補完
+ if(candidate.length>=2){
+  return candidate;
+ }
+
+ const snippetHead=normSnippet.replace(/\s+/g,' ').split(/[。、]/)[0]?.trim()||'';
+ if(snippetHead.length>=2&&snippetHead.length<=36){
+  return snippetHead;
+ }
+
+ return fallbackQuery||'名称未設定の食品';
+}
+
+// Tavily (Cloudflare Workers) の検索結果アイテムから商品名と栄養値を抽出
 function normalizeTavilyItem(item,fallbackQuery){
  if(!item)return null;
  const rawTitle=String(item.title||'').trim();
@@ -400,18 +445,19 @@ function normalizeTavilyItem(item,fallbackQuery){
  const cMatch=combined.match(/(?:炭水化物|糖質|carbs?|carbohydrate)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
 
  const kcal=kcalMatch?Number(kcalMatch[1]):(Number(item.kcalHint)||0);
- const p=pMatch?Number(pMatch[1]):0;
- const f=fMatch?Number(fMatch[1]):0;
- const c=cMatch?Number(cMatch[1]):0;
+ const p=pMatch?Number(pMatch[1]):(Number(item.proteinHint)||0);
+ const f=fMatch?Number(fMatch[1]):(Number(item.fatHint)||0);
+ const c=cMatch?Number(cMatch[1]):(Number(item.carbsHint)||0);
 
- // 記事タイトルからサイト名などの余分な後ろ側を軽く整形
- const cleanName=(rawTitle.split(/\s*[|｜\-–—]\s*/)[0]||rawTitle||fallbackQuery).trim();
+ const productName=extractProductNameFromTavily(rawTitle,snippet,fallbackQuery);
 
  return {
   id:`tavily_${crypto.randomUUID()}`,
-  name:cleanName||fallbackQuery,
+  name:productName,
+  productName,
   fullTitle:rawTitle,
   snippet,
+  servingHint:String(item.servingHint||'').trim(),
   url:String(item.url||'').trim(),
   jan:'',
   kcal:Math.max(0,kcal),
@@ -551,26 +597,28 @@ function renderFoodCandidates(){
    return;
   }
   const noticeHtml=webSearchSource==='tavily'
-   ?'<div class="small" style="padding:4px 0 6px">※ Web記事からの抽出値です（1個/1食あたり表記の場合があるため選択後に確認・調整してください）</div>'
+   ?'<div class="small" style="padding:4px 0 6px">※ Web検索から抽出した商品名・栄養値です（1個/1食あたり表記の場合があるため選択後に確認・調整してください）</div>'
    :'';
   const rowsHtml=webSearchResults.map((f,idx)=>{
    if(f.sourceType==='tavily'){
+    const displayTitle=f.productName||f.name;
+    const servingNote=f.servingHint?`（${esc(f.servingHint)}）`:'';
     return `
      <div class="foodresult">
       <div style="min-width:0">
-       <b>${esc(f.name)}</b><span class="badge-tavily">Web記事</span>
-       <div class="small">抽出目安：${fmt(f.kcal)} kcal　P${fmt(f.p)} F${fmt(f.f)} C${fmt(f.c)}</div>
-       ${f.snippet?`<div class="small" style="margin-top:2px;line-height:1.35">${esc(f.snippet.slice(0,95))}${f.snippet.length>95?'…':''}</div>`:''}
+       <b>${esc(displayTitle)}</b><span class="badge-tavily">Web検索</span>
+       <div class="small">抽出目安${servingNote}：${fmt(f.kcal)} kcal　P${fmt(f.p)} F${fmt(f.f)} C${fmt(f.c)}</div>
        ${f.url?`<div class="small" style="margin-top:3px"><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">元ページを確認 ↗</a></div>`:''}
       </div>
       <button type="button" onclick="selectWebResult(${idx})">選択</button>
      </div>
     `;
    }
+   const offTitle=f.productName||f.name;
    return `
     <div class="foodresult">
      <div>
-      <b>${esc(f.name)}</b><span class="badge-web">DB</span>${f.jan?`<span class="badge-jan">JAN:${esc(f.jan)}</span>`:''}
+      <b>${esc(offTitle)}</b><span class="badge-web">DB</span>${f.jan?`<span class="badge-jan">JAN:${esc(f.jan)}</span>`:''}
       <div class="small">${fmt(f.kcal)} kcal / 100g　P${fmt(f.p)} F${fmt(f.f)} C${fmt(f.c)}</div>
      </div>
      <button type="button" onclick="selectWebResult(${idx})">選択</button>
@@ -637,8 +685,9 @@ function selectCandidateById(source,id){
 }
 
 function applySelectedFood(item,grams=100){
+ const resolvedName=String(item.productName||item.name||'').trim();
  selected={
-  name:item.name,
+  name:resolvedName,
   jan:item.jan||'',
   kcal:Number(item.kcal)||0,
   p:Number(item.p)||0,
