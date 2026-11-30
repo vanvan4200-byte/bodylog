@@ -147,6 +147,8 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  <div class="card">
   <h3>選択した食品</h3>
   <div id="selectedFood" class="empty">「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください</div>
+  <label>商品名（マイメニュー登録・記録時に変更可能）</label>
+  <input id="selectedFoodName" type="text" placeholder="食品を選択すると商品名が表示されます" oninput="onSelectedFoodNameInput()">
   <label>重量（g）</label>
   <input id="foodGrams" type="number" min="0" value="100">
   <div class="small" id="foodPreview">栄養値の目安がここに表示されます</div>
@@ -683,6 +685,37 @@ function selectCandidateById(source,id){
  applySelectedFood(item,item.defaultGrams||item.base||100);
 }
 
+function updateSelectedSummaryAndMenuButton(){
+ const el=document.getElementById('selectedFood');
+ const btn=document.getElementById('saveSelectedToMenuBtn');
+ if(!selected){
+  if(el)el.textContent='「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください';
+  btn?.classList.add('hidden');
+  return;
+ }
+ const currentName=String(selected.name||'').trim();
+ if(el)el.textContent=`${currentName||'（商品名未入力）'}${selected.jan?`（JAN: ${selected.jan}）`:''}`;
+ const alreadyInMenu=currentName&&db.customFoods.some(f=>
+  (selected.jan&&String(f.jan||'').trim()===selected.jan)||f.name===currentName
+ );
+ btn?.classList.toggle('hidden',alreadyInMenu);
+}
+
+function onSelectedFoodNameInput(){
+ const input=document.getElementById('selectedFoodName');
+ if(!input)return;
+ const nextName=input.value;
+ if(!selected){
+  if(nextName.trim()){
+   selected={name:nextName.trim(),jan:'',kcal:0,p:0,f:0,c:0};
+   updateSelectedSummaryAndMenuButton();
+  }
+  return;
+ }
+ selected.name=nextName;
+ updateSelectedSummaryAndMenuButton();
+}
+
 function applySelectedFood(item,grams=100){
  const resolvedName=String(item.productName||item.name||'').trim();
  selected={
@@ -693,17 +726,18 @@ function applySelectedFood(item,grams=100){
   f:Number(item.f)||0,
   c:Number(item.c)||0
  };
- document.getElementById('selectedFood').textContent=`${selected.name}${selected.jan?`（JAN: ${selected.jan}）`:''}`;
+ const nameInput=document.getElementById('selectedFoodName');
+ if(nameInput)nameInput.value=selected.name;
  document.getElementById('foodGrams').value=fmt(grams);
- const alreadyInMenu=db.customFoods.some(f=>
-  (selected.jan&&String(f.jan||'').trim()===selected.jan)||f.name===selected.name
- );
- document.getElementById('saveSelectedToMenuBtn')?.classList.toggle('hidden',alreadyInMenu);
+ updateSelectedSummaryAndMenuButton();
  previewFood();
 }
 
 function saveSelectedToMyMenu(){
  if(!selected)return;
+ const typedName=String(document.getElementById('selectedFoodName')?.value ?? selected.name ?? '').trim();
+ if(!typedName)return alert('マイメニューに登録する商品名を入力してください');
+ selected.name=typedName;
  const base=Number(document.getElementById('foodGrams').value)||100;
  db.customFoods.push({
   id:crypto.randomUUID(),
@@ -717,7 +751,7 @@ function saveSelectedToMyMenu(){
   custom:true
  });
  saveDB();
- document.getElementById('saveSelectedToMenuBtn')?.classList.add('hidden');
+ updateSelectedSummaryAndMenuButton();
  renderAll();
  renderFoodCandidates();
  alert(`「${selected.name}」をマイメニューに保存しました`);
@@ -748,8 +782,9 @@ function addMeal(){
  });
  saveDB();
  selected=null;
- document.getElementById('selectedFood').textContent='「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください';
- document.getElementById('saveSelectedToMenuBtn')?.classList.add('hidden');
+ const nameInput=document.getElementById('selectedFoodName');
+ if(nameInput)nameInput.value='';
+ updateSelectedSummaryAndMenuButton();
  document.getElementById('foodSearch').value='';
  webSearchResults=[];
  webSearchSource='';
