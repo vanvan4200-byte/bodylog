@@ -1,4 +1,4 @@
-const CACHE = 'bodylog-cache-v36';
+const CACHE = 'bodylog-cache-v37';
 const FILES = [
   './',
   './index.html',
@@ -8,29 +8,55 @@ const FILES = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
+    caches.open(CACHE).then(async cache => {
+      await Promise.all(
+        FILES.map(url =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+        )
+      );
+    })
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key.startsWith('bodylog-cache-') && key !== CACHE)
-          .map(key => caches.delete(key))
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key.startsWith('bodylog-cache-') && key !== CACHE)
+            .map(key => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+  // 外部API（Open Food Facts や Cloudflare Workers 等）はSWでキャッシュせずそのまま通信
+  if (url.origin !== self.location.origin) return;
+
+  // Network First: まず最新をネットワークから取得してキャッシュ更新し、オフライン時はキャッシュを返す
   event.respondWith(
-    caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(event.request);
-      return cached || fetch(event.request);
-    })
+    fetch(event.request, { cache: 'no-cache' })
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return Response.error();
+      })
   );
 });
