@@ -21,7 +21,7 @@ h2{font-size:16px;margin:14px 2px 8px}h3{font-size:14px;margin:0 0 8px}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.macro{background:#f4f7f8;border-radius:12px;padding:9px}.macro b{display:block;font-size:17px;margin-top:2px}.p{color:var(--green)}.f{color:var(--orange)}.c{color:var(--blue)}
 .radar-wrap{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .radar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-#nutritionRadarChart{width:100%;height:370px;display:block}
+#nutritionRadarChart{width:100%;height:270px;display:block}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 3px calc(6px + env(safe-area-inset-bottom));z-index:5}.tab{border:0;background:none;color:var(--muted);font-size:11px;padding:3px 0}.tab span{display:grid;place-items:center;width:29px;height:27px;margin:0 auto 2px;border-radius:9px;font-size:19px}.tab.active{color:var(--green);font-weight:700}.tab .icon-food{color:#d98219;background:#fff1df}.tab .icon-training{color:#239875;background:#e4f5ef}.tab .icon-analysis{color:#397fbd;background:#e8f2fc}.tab .icon-home{color:#536b7b;background:#edf2f5}.tab .icon-settings{color:#687782;background:#eef1f3}
 button,.btn{border:0;border-radius:10px;padding:10px 12px;background:var(--navy);color:white;font-weight:650;font-size:14px;cursor:pointer}.btn.secondary,button.secondary{background:#edf2f4;color:var(--ink)}button.danger{background:#fff0ef;color:#b33b32}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:1}
 input,select{width:100%;border:1px solid #dce4e8;border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink);margin:4px 0 8px}
@@ -99,11 +99,21 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 
  <h2>今日のサマリー</h2>
  <div class="card">
-  <div class="radar-head" style="margin-bottom:6px">
-   <h3 style="margin:0">今日の栄養バランス（目標比）</h3>
-   <span class="small">目標 <span id="goalKcal">2100</span> kcal・外周120%・太線100%</span>
+  <div class="row"><h3>今日の摂取カロリー</h3><span class="pill">目標 <span id="goalKcal">2100</span> kcal</span></div>
+  <div class="kcal"><span id="sumKcal">0</span><span style="font-size:14px;font-weight:500"> kcal</span></div>
+  <div class="progress"><span id="kcalBar"></span></div>
+  <div class="macros">
+   <div class="macro"><span class="small p">タンパク質</span><b><span id="sumP">0</span>g</b><span class="small">目標<span id="goalPLabel">100</span>g</span></div>
+   <div class="macro"><span class="small f">脂質</span><b><span id="sumF">0</span>g</b><span class="small">合計</span></div>
+   <div class="macro"><span class="small c">炭水化物</span><b><span id="sumC">0</span>g</b><span class="small">合計</span></div>
   </div>
-  <canvas id="nutritionRadarChart" style="height:370px"></canvas>
+  <div class="radar-wrap">
+   <div class="radar-head">
+    <span class="small" style="font-weight:700;color:var(--ink)">今日の栄養バランス（目標比）</span>
+    <span class="small">外周120%・太線100%</span>
+   </div>
+   <canvas id="nutritionRadarChart" style="height:270px"></canvas>
+  </div>
  </div>
  <div class="statgrid">
   <div class="card stat"><span class="small">今日の筋トレ</span><strong id="todaySets">0</strong><span class="small">セット</span></div>
@@ -1015,7 +1025,7 @@ function drawNutritionRadar(totals){
  if(!cv)return;
  const rect=cv.getBoundingClientRect();
  const cssW=Math.max(260,Math.floor(rect.width||cv.clientWidth||320));
- const cssH=Math.max(300,Math.floor(rect.height||cv.clientHeight||370));
+ const cssH=Math.max(220,Math.floor(rect.height||cv.clientHeight||270));
  const dpr=Math.min(window.devicePixelRatio||1,2);
  cv.width=Math.floor(cssW*dpr);
  cv.height=Math.floor(cssH*dpr);
@@ -1036,7 +1046,7 @@ function drawNutritionRadar(totals){
  const maxRatio=1.2; // 外周は120%基準
  const cx=cssW/2;
  const cy=cssH/2+2;
- const r=Math.max(76,Math.min(cssW*0.30,cssH*0.36));
+ const r=Math.max(54,Math.min(cssW*0.27,cssH*0.33));
  const count=axes.length;
  const angleAt=i=>-Math.PI/2+(Math.PI*2*i)/count;
 
@@ -1158,13 +1168,9 @@ function drawNutritionRadar(totals){
 function renderAll(){
  let meals=db.meals.filter(x=>x.date===today()),sum=k=>meals.reduce((a,x)=>a+(Number(x[k])||0),0),k=sum('kcal'),p=sum('p'),f=sum('f'),c=sum('c'),fiber=sum('fiber'),salt=sum('salt'),goal=db.goals.kcal||2100;
  todayNutritionTotals={kcal:k,p,f,c,fiber,salt};
- const goalKcalEl=document.getElementById('goalKcal');if(goalKcalEl)goalKcalEl.textContent=goal;
- const goalPLabelEl=document.getElementById('goalPLabel');if(goalPLabelEl)goalPLabelEl.textContent=fmt(db.goals.p||100);
- const sumKcalEl=document.getElementById('sumKcal');if(sumKcalEl)sumKcalEl.textContent=fmt(k);
- const sumPEl=document.getElementById('sumP');if(sumPEl)sumPEl.textContent=fmt(p);
- const sumFEl=document.getElementById('sumF');if(sumFEl)sumFEl.textContent=fmt(f);
- const sumCEl=document.getElementById('sumC');if(sumCEl)sumCEl.textContent=fmt(c);
- const kcalBarEl=document.getElementById('kcalBar');if(kcalBarEl)kcalBarEl.style.width=Math.min(100,k/goal*100)+'%';
+ document.getElementById('goalKcal').textContent=goal;
+ if(document.getElementById('goalPLabel'))document.getElementById('goalPLabel').textContent=fmt(db.goals.p||100);
+ document.getElementById('sumKcal').textContent=fmt(k);document.getElementById('sumP').textContent=fmt(p);document.getElementById('sumF').textContent=fmt(f);document.getElementById('sumC').textContent=fmt(c);document.getElementById('kcalBar').style.width=Math.min(100,k/goal*100)+'%';
  drawNutritionRadar(todayNutritionTotals);
  let latest=[...db.measurements].filter(x=>x.w!==null&&x.w!==undefined&&x.w!=='').sort((a,b)=>b.date.localeCompare(a.date))[0];
  document.getElementById('latestWeight').textContent=latest?fmt(latest.w):'未記録';
