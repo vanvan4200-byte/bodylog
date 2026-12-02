@@ -432,8 +432,7 @@ function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
  const normSnippet=String(snippet||'').normalize('NFKC').trim();
 
  const explicitMatch=(normTitle+' '+normSnippet).match(
-  /(?:商品名|製品名)\s*[:：]\s*([^
-|｜/／。、]{2,40})/
+  /(?:商品名|製品名)\s*[:：]\s*([^\n|｜/／。、]{2,40})/
  );
  if(explicitMatch&&explicitMatch[1]){
   return explicitMatch[1].trim();
