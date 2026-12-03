@@ -262,6 +262,74 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 </div>
 
+<!-- 今日の食事編集モーダル -->
+<div id="editMealModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editMealTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editMealTitle" style="margin:0">食事内容を編集</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditMealModal()">閉じる</button>
+  </div>
+  <input id="editMealId" type="hidden">
+  <label>食事区分</label>
+  <select id="editMealType">
+   <option>朝食</option><option>昼食</option><option>夕食</option><option>間食</option>
+  </select>
+  <label>商品名</label>
+  <input id="editMealName" type="text" placeholder="商品名">
+  <div class="row" style="align-items:end;gap:8px">
+   <div style="flex:1">
+    <label>重量（g）</label>
+    <input id="editMealGrams" type="number" min="0" step="1" oninput="onEditMealGramsInput()">
+   </div>
+   <div style="padding-bottom:8px">
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:var(--ink)">
+     <input id="editMealAutoScale" type="checkbox" checked style="width:auto;margin:0">
+     重量に合わせて栄養値も自動計算
+    </label>
+   </div>
+  </div>
+  <div class="formgrid">
+   <div><label>kcal</label><input id="editMealKcal" type="number" min="0" step=".1"></div>
+   <div><label>タンパク質（g）</label><input id="editMealP" type="number" min="0" step=".1"></div>
+   <div><label>脂質（g）</label><input id="editMealF" type="number" min="0" step=".1"></div>
+   <div><label>炭水化物（g）</label><input id="editMealC" type="number" min="0" step=".1"></div>
+   <div><label>食物繊維（g）</label><input id="editMealFiber" type="number" min="0" step=".1"></div>
+   <div><label>塩分（g）</label><input id="editMealSalt" type="number" min="0" step=".1"></div>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button type="button" onclick="saveEditedMeal()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditMealModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
+<!-- マイメニュー編集モーダル -->
+<div id="editCustomFoodModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editCustomFoodTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editCustomFoodTitle" style="margin:0">マイメニューを編集</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditCustomFoodModal()">閉じる</button>
+  </div>
+  <input id="editCustomFoodId" type="hidden">
+  <div class="formgrid">
+   <div><label>食品名</label><input id="editCustomFoodName" type="text" placeholder="例：サラダチキン"></div>
+   <div><label>基準量（g）</label><input id="editCustomFoodBase" type="number" min="0.1" step="1" value="100"></div>
+   <div><label>kcal</label><input id="editCustomFoodKcal" type="number" min="0" step=".1"></div>
+   <div><label>タンパク質（g）</label><input id="editCustomFoodP" type="number" min="0" step=".1"></div>
+   <div><label>脂質（g）</label><input id="editCustomFoodF" type="number" min="0" step=".1"></div>
+   <div><label>炭水化物（g）</label><input id="editCustomFoodC" type="number" min="0" step=".1"></div>
+   <div><label>食物繊維（g）</label><input id="editCustomFoodFiber" type="number" min="0" step=".1"></div>
+   <div><label>塩分（g）</label><input id="editCustomFoodSalt" type="number" min="0" step=".1"></div>
+  </div>
+  <label>バーコード番号（JAN・任意）</label>
+  <input id="editCustomFoodJan" type="text" inputmode="numeric" placeholder="バーコード番号（JAN）">
+  <div class="actions" style="margin-top:8px">
+   <button type="button" onclick="saveEditedCustomFood()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditCustomFoodModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
 <!-- 下部タブ（ホーム・食事・筋トレ・分析・設定） -->
 <nav class="tabs" aria-label="メインナビゲーション">
  <button class="tab active" data-page="home" onclick="showPage('home')"><span class="icon-home">⌂</span>ホーム</button>
@@ -1067,6 +1135,131 @@ function saveGoals(){
  db.goals={...db.goals,kcal,p,f,c,fiber,salt,weight,fat,muscle,date:document.getElementById('targetDateInput').value||''};
  saveDB();renderAll();alert('目標を保存しました')
 }
+let editingMealBase=null;
+function openEditMealModal(id){
+ const meal=db.meals.find(x=>x.id===id);
+ if(!meal)return;
+ const grams=Number(meal.grams)||100;
+ editingMealBase={
+  grams:grams>0?grams:100,
+  kcal:Number(meal.kcal)||0,
+  p:Number(meal.p)||0,
+  f:Number(meal.f)||0,
+  c:Number(meal.c)||0,
+  fiber:Number(meal.fiber)||0,
+  salt:Number(meal.salt)||0
+ };
+ document.getElementById('editMealId').value=meal.id;
+ document.getElementById('editMealType').value=meal.type||'朝食';
+ document.getElementById('editMealName').value=meal.name||'';
+ document.getElementById('editMealGrams').value=fmt(grams);
+ document.getElementById('editMealAutoScale').checked=true;
+ document.getElementById('editMealKcal').value=fmt(meal.kcal);
+ document.getElementById('editMealP').value=fmt(meal.p);
+ document.getElementById('editMealF').value=fmt(meal.f);
+ document.getElementById('editMealC').value=fmt(meal.c);
+ document.getElementById('editMealFiber').value=fmt(meal.fiber);
+ document.getElementById('editMealSalt').value=fmt(meal.salt);
+ document.getElementById('editMealModal').classList.remove('hidden');
+}
+function closeEditMealModal(){
+ editingMealBase=null;
+ document.getElementById('editMealModal')?.classList.add('hidden');
+}
+function onEditMealGramsInput(){
+ if(!editingMealBase||!document.getElementById('editMealAutoScale')?.checked)return;
+ const nextG=Number(document.getElementById('editMealGrams').value);
+ if(!(nextG>=0)||!(editingMealBase.grams>0))return;
+ const ratio=nextG/editingMealBase.grams;
+ document.getElementById('editMealKcal').value=fmt(editingMealBase.kcal*ratio);
+ document.getElementById('editMealP').value=fmt(editingMealBase.p*ratio);
+ document.getElementById('editMealF').value=fmt(editingMealBase.f*ratio);
+ document.getElementById('editMealC').value=fmt(editingMealBase.c*ratio);
+ document.getElementById('editMealFiber').value=fmt(editingMealBase.fiber*ratio);
+ document.getElementById('editMealSalt').value=fmt(editingMealBase.salt*ratio);
+}
+function saveEditedMeal(){
+ const id=document.getElementById('editMealId').value;
+ const meal=db.meals.find(x=>x.id===id);
+ if(!meal)return closeEditMealModal();
+ const name=document.getElementById('editMealName').value.trim();
+ const grams=Number(document.getElementById('editMealGrams').value);
+ const kcal=Number(document.getElementById('editMealKcal').value);
+ const p=Number(document.getElementById('editMealP').value);
+ const f=Number(document.getElementById('editMealF').value);
+ const c=Number(document.getElementById('editMealC').value);
+ const fiber=Number(document.getElementById('editMealFiber').value);
+ const salt=Number(document.getElementById('editMealSalt').value);
+ if(!name||!(grams>0)||[kcal,p,f,c,fiber,salt].some(v=>!Number.isFinite(v)||v<0)){
+  return alert('商品名・重量・各栄養成分を正しく入力してください');
+ }
+ meal.type=document.getElementById('editMealType').value;
+ meal.name=name;
+ meal.grams=grams;
+ meal.kcal=kcal;
+ meal.p=p;
+ meal.f=f;
+ meal.c=c;
+ meal.fiber=fiber;
+ meal.salt=salt;
+ saveDB();
+ closeEditMealModal();
+ renderAll();
+ renderFoodCandidates();
+ alert('食事内容を更新しました');
+}
+function openEditCustomFoodModal(id){
+ const food=db.customFoods.find(x=>x.id===id);
+ if(!food)return;
+ const base=Number(food.base)||100;
+ const ratio=base/100;
+ document.getElementById('editCustomFoodId').value=food.id;
+ document.getElementById('editCustomFoodName').value=food.name||'';
+ document.getElementById('editCustomFoodBase').value=fmt(base);
+ document.getElementById('editCustomFoodKcal').value=fmt((Number(food.kcal)||0)*ratio);
+ document.getElementById('editCustomFoodP').value=fmt((Number(food.p)||0)*ratio);
+ document.getElementById('editCustomFoodF').value=fmt((Number(food.f)||0)*ratio);
+ document.getElementById('editCustomFoodC').value=fmt((Number(food.c)||0)*ratio);
+ document.getElementById('editCustomFoodFiber').value=fmt((Number(food.fiber)||0)*ratio);
+ document.getElementById('editCustomFoodSalt').value=fmt((Number(food.salt)||0)*ratio);
+ document.getElementById('editCustomFoodJan').value=food.jan||'';
+ document.getElementById('editCustomFoodModal').classList.remove('hidden');
+}
+function closeEditCustomFoodModal(){
+ document.getElementById('editCustomFoodModal')?.classList.add('hidden');
+}
+function saveEditedCustomFood(){
+ const id=document.getElementById('editCustomFoodId').value;
+ const food=db.customFoods.find(x=>x.id===id);
+ if(!food)return closeEditCustomFoodModal();
+ const name=document.getElementById('editCustomFoodName').value.trim();
+ const base=Number(document.getElementById('editCustomFoodBase').value);
+ const k=Number(document.getElementById('editCustomFoodKcal').value);
+ const p=Number(document.getElementById('editCustomFoodP').value);
+ const f=Number(document.getElementById('editCustomFoodF').value);
+ const c=Number(document.getElementById('editCustomFoodC').value);
+ const fiber=Number(document.getElementById('editCustomFoodFiber').value);
+ const salt=Number(document.getElementById('editCustomFoodSalt').value);
+ const jan=(document.getElementById('editCustomFoodJan').value||'').trim();
+ if(!name||!(base>0)||[k,p,f,c,fiber,salt].some(v=>!Number.isFinite(v)||v<0)){
+  return alert('食品名・基準量・各栄養成分を正しく入力してください');
+ }
+ const scale=100/base;
+ food.name=name;
+ food.jan=jan;
+ food.base=base;
+ food.kcal=k*scale;
+ food.p=p*scale;
+ food.f=f*scale;
+ food.c=c*scale;
+ food.fiber=fiber*scale;
+ food.salt=salt*scale;
+ saveDB();
+ closeEditCustomFoodModal();
+ renderAll();
+ renderFoodCandidates();
+ alert('マイメニューを更新しました');
+}
 function delItem(arr,id){if(confirm('この記録を削除しますか？')){db[arr]=db[arr].filter(x=>x.id!==id);saveDB();renderAll();renderFoodSearch()}}
 
 function drawNutritionRadar(totals){
@@ -1225,7 +1418,7 @@ function renderAll(){
  document.getElementById('latestWeight').textContent=latest?fmt(latest.w):'未記録';
  document.getElementById('todaySets').textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+x.sets,0);
  document.getElementById('todayMealCount').textContent=meals.length;
- document.getElementById('mealHistory').innerHTML=meals.length?meals.map(x=>`<div class="item row"><div>${esc(x.type)}：${esc(x.name)} <span class="small">${fmt(x.grams)}g・${fmt(x.kcal)}kcal（食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g）</span></div><button class="danger" onclick="delItem('meals','${x.id}')">削除</button></div>`).join(''):'<div class="empty">今日の記録はありません</div>';
+ document.getElementById('mealHistory').innerHTML=meals.length?meals.map(x=>`<div class="item row"><div style="min-width:0"><div><b>${esc(x.type)}</b>：${esc(x.name)}</div><div class="small">${fmt(x.grams)}g・${fmt(x.kcal)}kcal（P${fmt(x.p)} F${fmt(x.f)} C${fmt(x.c)} 繊維${fmt(x.fiber)}g 塩分${fmt(x.salt)}g）</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditMealModal('${x.id}')">編集</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('meals','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">今日の記録はありません</div>';
  let ts=[...db.trainings].sort((a,b)=>b.date.localeCompare(a.date));
  document.getElementById('trainingHistory').innerHTML=ts.length?ts.map(x=>`<div class="item row"><div><b>${esc(x.exercise)}</b><div class="small">${x.date}・${esc(x.part)}・${fmt(x.kg)}kg × ${x.reps}回 × ${x.sets}セット ${esc(x.memo||'')}</div></div><button class="danger" onclick="delItem('trainings','${x.id}')">削除</button></div>`).join(''):'<div class="empty">筋トレ記録はまだありません</div>';
 
@@ -1255,7 +1448,7 @@ function renderAll(){
  document.getElementById('fiberGoalInput').value=db.goals.fiber??21;
  document.getElementById('saltGoalInput').value=db.goals.salt??7.5;
  document.getElementById('targetWeightInput').value=db.goals.weight??'';document.getElementById('targetFatInput').value=db.goals.fat??'';document.getElementById('targetMuscleInput').value=db.goals.muscle??'';document.getElementById('targetDateInput').value=db.goals.date||'';
- document.getElementById('customFoodList').innerHTML=db.customFoods.length?db.customFoods.map(x=>`<div class="item row"><span>${esc(x.name)}${x.jan?` <span class="small">(${esc(x.jan)})</span>`:''} <span class="small">食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g/100g</span></span><button class="danger" onclick="delItem('customFoods','${x.id}')">削除</button></div>`).join(''):'<div class="empty">マイメニューはありません</div>';
+ document.getElementById('customFoodList').innerHTML=db.customFoods.length?db.customFoods.map(x=>`<div class="item row"><div style="min-width:0"><div><b>${esc(x.name)}</b>${x.jan?` <span class="small">(${esc(x.jan)})</span>`:''}</div><div class="small">${fmt(x.kcal)}kcal・P${fmt(x.p)} F${fmt(x.f)} C${fmt(x.c)} 食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g / 100g</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditCustomFoodModal('${x.id}')">編集</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('customFoods','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">マイメニューはありません</div>';
  drawChart(ms);
 }
 
