@@ -393,11 +393,20 @@ function normalizeOffProduct(prod){
  const p=Number(n['proteins_100g'])||0;
  const f=Number(n['fat_100g'])||0;
  const c=Number(n['carbohydrates_100g'])||0;
- const fiber=Number(n['fiber_100g'])||0;
+ let fiber=Number(n['fiber_100g']);
+ if(!Number.isFinite(fiber)||fiber<0){
+  const fiberVal=Number(n['fiber_value']??n['fiber']);
+  fiber=Number.isFinite(fiberVal)&&fiberVal>=0?fiberVal:0;
+ }
  let salt=Number(n['salt_100g']);
  if(!Number.isFinite(salt)||salt<0){
   const sodium=Number(n['sodium_100g']);
-  salt=Number.isFinite(sodium)&&sodium>=0?sodium*2.54:0;
+  if(Number.isFinite(sodium)&&sodium>=0){
+   salt=sodium*2.54;
+  }else{
+   const saltVal=Number(n['salt_value']??n['salt']);
+   salt=Number.isFinite(saltVal)&&saltVal>=0?saltVal:0;
+  }
  }
 
  let defaultGrams=100;
@@ -464,28 +473,68 @@ function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
  return fallbackQuery||'名称未設定の食品';
 }
 
+// テキスト中の栄養素数値を柔軟に抽出（表形式・単位位置違い・mg表記・範囲表記対応）
+function extractNutrientGrams(text,labelPattern,{allowUnitless=false,allowMg=true}={}){
+ // 例: "食物繊維 2.3g", "食物繊維: 2.3 g", "食物繊維(g) 2.3", "食物繊維（g）：2.3", "食物繊維 1.2〜1.5g", "塩分 1200mg"
+ const reWithUnit=new RegExp(
+  `(?:${labelPattern})(?:\\s*[（(]\\s*(g|mg|グラム|ミリグラム)\\s*[)）])?\\s*[:：／/|｜\\-–—=＝\\s]*([0-9]+(?:\\.[0-9]+)?)(?:\\s*[〜~\\-–—]\\s*[0-9]+(?:\\.[0-9]+)?)?\\s*(mg|g|ミリグラム|グラム)?`,
+  'i'
+ );
+ const m=text.match(reWithUnit);
+ if(!m)return null;
+ const headerUnit=(m[1]||'').toLowerCase();
+ const val=Number(m[2]);
+ const suffixUnit=(m[3]||'').toLowerCase();
+ if(!Number.isFinite(val))return null;
+
+ const unit=suffixUnit||headerUnit;
+ if(!unit&&!allowUnitless)return null;
+ if(allowMg&&(unit==='mg'||unit==='ミリグラム')){
+  return val/1000;
+ }
+ return val;
+}
+
 // Tavily (Cloudflare Workers) の検索結果アイテムから商品名と栄養値を抽出
 function normalizeTavilyItem(item,fallbackQuery){
  if(!item)return null;
  const rawTitle=String(item.title||'').trim();
- const snippet=String(item.snippet||'').trim();
- const combined=`${rawTitle} ${snippet}`
+ const snippet=String(item.snippet||item.content||'').trim();
+ const rawContent=String(item.raw_content||item.rawContent||'').trim();
+ // まずタイトル＋スニペットから優先検索し、見つからない項目は rawContent からも補完
+ const primaryText=`${rawTitle} ${snippet}`
+  .replace(/[０-９．]/g,ch=>ch==='．'?'.':String.fromCharCode(ch.charCodeAt(0)-0xfee0))
+  .replace(/\s+/g,' ');
+ const fullText=(rawContent?`${primaryText} ${rawContent}`:primaryText)
   .replace(/[０-９．]/g,ch=>ch==='．'?'.':String.fromCharCode(ch.charCodeAt(0)-0xfee0))
   .replace(/\s+/g,' ');
 
- const kcalMatch=combined.match(/(\d+(?:\.\d+)?)\s*kcal/i);
- const pMatch=combined.match(/(?:たんぱく質|タンパク(?:質)?|プロテイン|protein)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
- const fMatch=combined.match(/(?:脂質|fat)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
- const cMatch=combined.match(/(?:炭水化物|糖質|carbs?|carbohydrate)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
- const fiberMatch=combined.match(/(?:食物繊維|fiber)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
- const saltMatch=combined.match(/(?:食塩相当量|塩分|salt)\s*[:：／/]?\s*(\d+(?:\.\d+)?)\s*g/i);
+ const findGrams=(pattern,opts)=>{
+  const v1=extractNutrientGrams(primaryText,pattern,opts);
+  if(v1!==null)return v1;
+  if(fullText!==primaryText){
+   return extractNutrientGrams(fullText,pattern,opts);
+  }
+  return null;
+ };
+
+ const kcalMatch=primaryText.match(/(\d+(?:\.\d+)?)\s*kcal/i)||fullText.match(/(\d+(?:\.\d+)?)\s*kcal/i);
+ const pVal=findGrams('たんぱく質|タンパク(?:質)?|プロテイン|protein',{allowUnitless:true,allowMg:false});
+ const fVal=findGrams('脂質|fat',{allowUnitless:true,allowMg:false});
+ const cVal=findGrams('炭水化物|糖質|carbs?|carbohydrate',{allowUnitless:true,allowMg:false});
+ const fiberVal=findGrams('食物繊維|食物せんい|dietary\\s*fiber|fiber',{allowUnitless:true,allowMg:true});
+ let saltVal=findGrams('食塩相当量|塩分相当量|食塩|塩分|salt',{allowUnitless:true,allowMg:true});
+ if(saltVal===null){
+  const sodiumVal=findGrams('ナトリウム|sodium',{allowUnitless:false,allowMg:true});
+  if(sodiumVal!==null)saltVal=sodiumVal*2.54;
+ }
 
  const kcal=kcalMatch?Number(kcalMatch[1]):(Number(item.kcalHint)||0);
- const p=pMatch?Number(pMatch[1]):(Number(item.proteinHint)||0);
- const f=fMatch?Number(fMatch[1]):(Number(item.fatHint)||0);
- const c=cMatch?Number(cMatch[1]):(Number(item.carbsHint)||0);
- const fiber=fiberMatch?Number(fiberMatch[1]):(Number(item.fiberHint)||0);
- const salt=saltMatch?Number(saltMatch[1]):(Number(item.saltHint)||0);
+ const p=pVal!==null?pVal:(Number(item.proteinHint)||0);
+ const f=fVal!==null?fVal:(Number(item.fatHint)||0);
+ const c=cVal!==null?cVal:(Number(item.carbsHint)||0);
+ const fiber=fiberVal!==null?fiberVal:(Number(item.fiberHint)||Number(item.dietaryFiberHint)||0);
+ const salt=saltVal!==null?saltVal:(Number(item.saltHint)||Number(item.sodiumEquivalentHint)||0);
 
  const productName=extractProductNameFromTavily(rawTitle,snippet,fallbackQuery);
 
