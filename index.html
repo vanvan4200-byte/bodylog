@@ -740,10 +740,54 @@ function getHistoryCandidates(){
  return list;
 }
 
+function normalizeSearchText(str){
+ return String(str||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'').trim();
+}
+
+function rankFoodCandidates(items, rawQuery, limit=8){
+ const normQ=normalizeSearchText(rawQuery);
+ if(!normQ){
+  return items.slice(0,limit);
+ }
+ const scored=[];
+ for(const item of items){
+  const nameNorm=normalizeSearchText(item.name);
+  const janNorm=normalizeSearchText(item.jan);
+  let score=0;
+  if(janNorm&&janNorm===normQ){
+   score=1000;
+  }else if(janNorm&&janNorm.startsWith(normQ)){
+   score=800;
+  }else if(nameNorm===normQ){
+   score=700;
+  }else if(nameNorm.startsWith(normQ)){
+   score=500;
+  }else{
+   const idx=nameNorm.indexOf(normQ);
+   if(idx>=0){
+    // 部分一致でも先頭に近いものや短い名称を優先
+    score=300-Math.min(idx,100)-Math.min(Math.floor(nameNorm.length/4),60);
+   }else{
+    // 全角/半角スペース区切りトークンがすべて含まれるか確認
+    const tokens=String(rawQuery||'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if(tokens.length>1&&tokens.every(t=>nameNorm.includes(t)||janNorm.includes(t))){
+     score=150;
+    }
+   }
+  }
+  if(score>0){
+   scored.push({item,score});
+  }
+ }
+ scored.sort((a,b)=>b.score-a.score);
+ return scored.slice(0,limit).map(x=>x.item);
+}
+
 function renderFoodCandidates(){
  const el=document.getElementById('foodResults');
  if(!el)return;
- const q=(document.getElementById('foodSearch')?.value||'').trim().toLowerCase();
+ const rawQ=(document.getElementById('foodSearch')?.value||'').trim();
+ const q=rawQ.toLowerCase();
 
  if(foodSourceTab==='web'){
   if(!q){
@@ -795,9 +839,7 @@ function renderFoodCandidates(){
    el.innerHTML='<div class="empty">マイメニューがまだ登録されていません。「＋ 新規食品登録」や「Web検索」から追加してください。</div>';
    return;
   }
-  const list=db.customFoods
-   .filter(f=>f.name.toLowerCase().includes(q)||String(f.jan||'').toLowerCase().includes(q))
-   .slice(0,20);
+  const list=rankFoodCandidates(db.customFoods,rawQ,8);
   el.innerHTML=list.map(f=>`
    <div class="foodresult">
     <div>
@@ -815,9 +857,7 @@ function renderFoodCandidates(){
   el.innerHTML='<div class="empty">過去の食事履歴がまだありません。「マイメニュー」「Web検索」「バーコード読込」から記録してみましょう。</div>';
   return;
  }
- const filtered=histList
-  .filter(f=>f.name.toLowerCase().includes(q)||String(f.jan||'').toLowerCase().includes(q))
-  .slice(0,20);
+ const filtered=rankFoodCandidates(histList,rawQ,8);
  el.innerHTML=filtered.map(f=>`
   <div class="foodresult">
    <div>
