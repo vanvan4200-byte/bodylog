@@ -839,6 +839,10 @@ function renderFoodCandidates(){
    el.innerHTML='<div class="empty">マイメニューがまだ登録されていません。「＋ 新規食品登録」や「Web検索」から追加してください。</div>';
    return;
   }
+  if(!rawQ){
+   el.innerHTML='';
+   return;
+  }
   const list=rankFoodCandidates(db.customFoods,rawQ,8);
   el.innerHTML=list.map(f=>`
    <div class="foodresult">
@@ -855,6 +859,10 @@ function renderFoodCandidates(){
  const histList=getHistoryCandidates();
  if(!histList.length){
   el.innerHTML='<div class="empty">過去の食事履歴がまだありません。「マイメニュー」「Web検索」「バーコード読込」から記録してみましょう。</div>';
+  return;
+ }
+ if(!rawQ){
+  el.innerHTML='';
   return;
  }
  const filtered=rankFoodCandidates(histList,rawQ,8);
