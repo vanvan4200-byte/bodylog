@@ -111,7 +111,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 
  <div class="card">
-  <h3 style="margin-bottom:4px">体重を記録</h3>
+  <h3 style="margin-bottom:4px">日々の体重を記録</h3>
   <div class="compact-weight-form">
    <div>
     <label>日付</label>
@@ -123,6 +123,13 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
    </div>
    <button onclick="saveHomeWeight()">保存</button>
   </div>
+  <details class="measurement-detail" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+   <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <span class="small" style="font-weight:700;color:var(--ink)">日々の体重履歴（修正・削除）</span>
+    <span class="small">一覧を開く ▾</span>
+   </summary>
+   <div id="dailyWeightHistory" style="margin-top:8px;max-height:260px;overflow-y:auto"></div>
+  </details>
  </div>
 
  <h2>今日のサマリー</h2>
@@ -243,12 +250,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  <h2>体組成の変化</h2>
  <div class="card">
   <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
-   <span class="small" id="compPeriodLabel" style="font-weight:700;color:var(--ink)">最新・前回比・期間変化</span>
-   <div class="meal-view-toggle" role="tablist" aria-label="体組成変化の集計期間">
-    <button type="button" id="compRange30" onclick="setCompRange(30)">1か月</button>
-    <button type="button" id="compRange90" class="active" onclick="setCompRange(90)">3か月</button>
-    <button type="button" id="compRangeAll" onclick="setCompRange('all')">全期間</button>
-   </div>
+   <span class="small" id="compPeriodLabel" style="font-weight:700;color:var(--ink)">体組成測定の推移（最新・前回比・初回比）</span>
   </div>
   <div id="compChangeSummary"></div>
   <div class="radar-wrap">
@@ -386,6 +388,79 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 </div>
 
+<!-- 日々の体重編集モーダル -->
+<div id="editDailyWeightModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editDailyWeightTitle">
+ <div class="scan-box">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editDailyWeightTitle" style="margin:0">日々の体重を修正</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditDailyWeightModal()">閉じる</button>
+  </div>
+  <input id="editDailyWeightId" type="hidden">
+  <label>日付</label>
+  <input id="editDailyWeightDate" type="date">
+  <label>体重（kg）</label>
+  <input id="editDailyWeightVal" type="number" min="0" step=".1" placeholder="任意">
+  <div class="actions" style="margin-top:8px">
+   <button type="button" onclick="saveEditedDailyWeight()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditDailyWeightModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
+<!-- 筋トレ編集モーダル -->
+<div id="editTrainingModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editTrainingTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editTrainingTitle" style="margin:0">トレーニング記録を修正</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditTrainingModal()">閉じる</button>
+  </div>
+  <input id="editTrainingId" type="hidden">
+  <label>トレーニング日</label>
+  <input id="editTrainingDate" type="date">
+  <label>部位</label>
+  <select id="editTrainingPart">
+   <option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option>
+  </select>
+  <label>種目</label>
+  <input id="editTrainingExercise" list="exerciseList" placeholder="例：ダンベルプレス">
+  <div class="formgrid">
+   <div><label>重量（kg）</label><input id="editTrainingKg" type="number" min="0" step=".5"></div>
+   <div><label>回数（回）</label><input id="editTrainingReps" type="number" min="1" step="1"></div>
+   <div><label>セット数</label><input id="editTrainingSets" type="number" min="1" step="1"></div>
+   <div><label>メモ</label><input id="editTrainingMemo" placeholder="フォームなど"></div>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button type="button" onclick="saveEditedTraining()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditTrainingModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
+<!-- 体組成編集モーダル -->
+<div id="editMeasurementModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editMeasurementTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editMeasurementTitle" style="margin:0">体組成記録を修正</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditMeasurementModal()">閉じる</button>
+  </div>
+  <input id="editMeasurementId" type="hidden">
+  <label>測定日</label>
+  <input id="editMeasurementDate" type="date">
+  <div class="formgrid">
+   <div><label>体重（kg）</label><input id="editMeasurementWeight" type="number" step=".1" placeholder="任意"></div>
+   <div><label>体脂肪量（kg）</label><input id="editMeasurementFatMass" type="number" step=".1" placeholder="任意"></div>
+   <div><label>体脂肪率（%）</label><input id="editMeasurementFat" type="number" step=".1" placeholder="任意"></div>
+   <div><label>筋肉量（kg）</label><input id="editMeasurementMuscle" type="number" step=".1" placeholder="任意"></div>
+   <div><label>BMI</label><input id="editMeasurementBmi" type="number" step=".1" placeholder="任意"></div>
+   <div><label>InBody点数</label><input id="editMeasurementInbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button type="button" onclick="saveEditedMeasurement()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditMeasurementModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
 <!-- 下部タブ（ホーム・食事・筋トレ・分析・設定） -->
 <nav class="tabs" aria-label="メインナビゲーション">
  <button class="tab active" data-page="home" onclick="showPage('home')"><span class="icon-home">⌂</span>ホーム</button>
@@ -408,14 +483,45 @@ let barcodeStream=null;
 let barcodeTimer=null;
 let todayNutritionTotals={kcal:0,p:0,f:0,c:0,fiber:0,salt:0};
 
+function normalizeDB(parsed){
+ const defaults={meals:[],trainings:[],measurements:[],dailyWeights:[],customFoods:[],notes:{},goals:{kcal:2100,p:100,f:60,c:260,fiber:21,salt:7.5}};
+ if(!parsed||typeof parsed!=='object')return defaults;
+ const merged={
+  ...defaults,
+  ...parsed,
+  meals:Array.isArray(parsed.meals)?parsed.meals:[],
+  trainings:Array.isArray(parsed.trainings)?parsed.trainings:[],
+  measurements:Array.isArray(parsed.measurements)?parsed.measurements:[],
+  dailyWeights:Array.isArray(parsed.dailyWeights)?parsed.dailyWeights:[],
+  customFoods:Array.isArray(parsed.customFoods)?parsed.customFoods:[],
+  goals:{...defaults.goals,...(parsed.goals||{})}
+ };
+ // 旧形式（measurementsに体重のみ記録が混在）から日々の体重データを分離移行
+ const compOnly=[];
+ const migratedDaily=[...merged.dailyWeights];
+ let migrated=false;
+ merged.measurements.forEach(m=>{
+  if(isBodyCompRecord(m)){
+   compOnly.push(m);
+  }else if(m&&m.date&&m.w!==null&&m.w!==undefined&&m.w!==''&&Number.isFinite(Number(m.w))){
+   migratedDaily.push({id:m.id||crypto.randomUUID(),date:m.date,w:Number(m.w)});
+   migrated=true;
+  }
+ });
+ if(migrated){
+  merged.measurements=compOnly;
+  merged.dailyWeights=migratedDaily;
+  try{localStorage.setItem(KEY,JSON.stringify(merged));}catch(_){}
+ }
+ return merged;
+}
+
 function loadDB(){
- const defaults={meals:[],trainings:[],measurements:[],customFoods:[],notes:{},goals:{kcal:2100,p:100,f:60,c:260,fiber:21,salt:7.5}};
  try{
   const parsed=JSON.parse(localStorage.getItem(KEY));
-  if(!parsed)return defaults;
-  return {...defaults,...parsed,goals:{...defaults.goals,...(parsed.goals||{})}};
+  return normalizeDB(parsed);
  }catch(e){
-  return defaults;
+  return normalizeDB(null);
  }
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -1212,19 +1318,148 @@ function saveHomeWeight(){
  const rawW=document.getElementById('homeWeightInput').value;
  const w=Number(rawW);
  if(!date||rawW===''||!Number.isFinite(w)||w<=0)return alert('日付と正しい体重（kg）を入力してください');
- const existing=db.measurements.find(x=>x.date===date);
+ const existing=db.dailyWeights.find(x=>x.date===date);
  if(existing){
   existing.w=w;
  }else{
-  db.measurements.push({id:crypto.randomUUID(),date,w,fat:null,muscle:null,waist:null});
+  db.dailyWeights.push({id:crypto.randomUUID(),date,w});
  }
  saveDB();
  document.getElementById('homeWeightInput').value='';
  renderAll();
- alert('体重を保存しました');
+ alert('日々の体重を保存しました');
 }
 
-function addMeasurement(){let date=document.getElementById('measureDate').value,w=document.getElementById('measureWeight').value;if(!date||w==='')return alert('測定日と体重を入力してください');db.measurements.push({id:crypto.randomUUID(),date,w:Number(w),fatMass:val('bodyFatMass'),fat:val('bodyFat'),muscle:val('muscleMass'),bmi:val('measureBmi'),inbodyScore:val('inbodyScore')});saveDB();['measureWeight','bodyFatMass','bodyFat','muscleMass','measureBmi','inbodyScore'].forEach(id=>document.getElementById(id).value='');renderAll();alert('測定値を保存しました')}
+function addMeasurement(){
+ const date=document.getElementById('measureDate').value;
+ const wRaw=document.getElementById('measureWeight').value;
+ const rec={
+  id:crypto.randomUUID(),
+  date,
+  w:wRaw===''?null:Number(wRaw),
+  fatMass:val('bodyFatMass'),
+  fat:val('bodyFat'),
+  muscle:val('muscleMass'),
+  bmi:val('measureBmi'),
+  inbodyScore:val('inbodyScore')
+ };
+ if(!date)return alert('測定日を入力してください');
+ if(rec.w!==null&&(!Number.isFinite(rec.w)||rec.w<=0))return alert('体重は正しい数値で入力してください');
+ if(!isBodyCompRecord(rec))return alert('体組成の項目（体脂肪量・体脂肪率・筋肉量・BMI・InBody点数）を1つ以上入力してください。体重のみの記録はホーム画面の「日々の体重を記録」をご利用ください。');
+ db.measurements.push(rec);
+ saveDB();
+ ['measureWeight','bodyFatMass','bodyFat','muscleMass','measureBmi','inbodyScore'].forEach(id=>document.getElementById(id).value='');
+ renderAll();
+ alert('体組成の測定値を保存しました');
+}
+
+function openEditDailyWeightModal(id){
+ const item=db.dailyWeights.find(x=>x.id===id);
+ if(!item)return;
+ document.getElementById('editDailyWeightId').value=item.id;
+ document.getElementById('editDailyWeightDate').value=item.date||'';
+ document.getElementById('editDailyWeightVal').value=fmt(item.w);
+ document.getElementById('editDailyWeightModal').classList.remove('hidden');
+}
+function closeEditDailyWeightModal(){
+ document.getElementById('editDailyWeightModal')?.classList.add('hidden');
+}
+function saveEditedDailyWeight(){
+ const id=document.getElementById('editDailyWeightId').value;
+ const item=db.dailyWeights.find(x=>x.id===id);
+ if(!item)return closeEditDailyWeightModal();
+ const date=document.getElementById('editDailyWeightDate').value;
+ const rawW=document.getElementById('editDailyWeightVal').value;
+ const w=Number(rawW);
+ if(!date||rawW===''||!Number.isFinite(w)||w<=0)return alert('日付と正しい体重（kg）を入力してください');
+ item.date=date;
+ item.w=w;
+ saveDB();
+ closeEditDailyWeightModal();
+ renderAll();
+ alert('日々の体重を修正しました');
+}
+
+function openEditTrainingModal(id){
+ const t=db.trainings.find(x=>x.id===id);
+ if(!t)return;
+ document.getElementById('editTrainingId').value=t.id;
+ document.getElementById('editTrainingDate').value=t.date||'';
+ document.getElementById('editTrainingPart').value=t.part||'胸';
+ document.getElementById('editTrainingExercise').value=t.exercise||'';
+ document.getElementById('editTrainingKg').value=fmt(t.kg);
+ document.getElementById('editTrainingReps').value=t.reps||'';
+ document.getElementById('editTrainingSets').value=t.sets||'';
+ document.getElementById('editTrainingMemo').value=t.memo||'';
+ document.getElementById('editTrainingModal').classList.remove('hidden');
+}
+function closeEditTrainingModal(){
+ document.getElementById('editTrainingModal')?.classList.add('hidden');
+}
+function saveEditedTraining(){
+ const id=document.getElementById('editTrainingId').value;
+ const t=db.trainings.find(x=>x.id===id);
+ if(!t)return closeEditTrainingModal();
+ const date=document.getElementById('editTrainingDate').value;
+ const exercise=document.getElementById('editTrainingExercise').value.trim();
+ const kg=Number(document.getElementById('editTrainingKg').value)||0;
+ const reps=Number(document.getElementById('editTrainingReps').value);
+ const sets=Number(document.getElementById('editTrainingSets').value);
+ if(!date||!exercise||!(reps>0)||!(sets>0))return alert('日付・種目・回数・セット数を正しく入力してください');
+ t.date=date;
+ t.part=document.getElementById('editTrainingPart').value;
+ t.exercise=exercise;
+ t.kg=kg;
+ t.reps=reps;
+ t.sets=sets;
+ t.memo=document.getElementById('editTrainingMemo').value;
+ saveDB();
+ closeEditTrainingModal();
+ renderAll();
+ alert('トレーニング記録を修正しました');
+}
+
+function openEditMeasurementModal(id){
+ const m=db.measurements.find(x=>x.id===id);
+ if(!m)return;
+ document.getElementById('editMeasurementId').value=m.id;
+ document.getElementById('editMeasurementDate').value=m.date||'';
+ document.getElementById('editMeasurementWeight').value=m.w!=null?fmt(m.w):'';
+ document.getElementById('editMeasurementFatMass').value=m.fatMass!=null?fmt(m.fatMass):'';
+ document.getElementById('editMeasurementFat').value=m.fat!=null?fmt(m.fat):'';
+ document.getElementById('editMeasurementMuscle').value=m.muscle!=null?fmt(m.muscle):'';
+ document.getElementById('editMeasurementBmi').value=m.bmi!=null?fmt(m.bmi):'';
+ document.getElementById('editMeasurementInbodyScore').value=m.inbodyScore!=null?fmt(m.inbodyScore):'';
+ document.getElementById('editMeasurementModal').classList.remove('hidden');
+}
+function closeEditMeasurementModal(){
+ document.getElementById('editMeasurementModal')?.classList.add('hidden');
+}
+function saveEditedMeasurement(){
+ const id=document.getElementById('editMeasurementId').value;
+ const m=db.measurements.find(x=>x.id===id);
+ if(!m)return closeEditMeasurementModal();
+ const date=document.getElementById('editMeasurementDate').value;
+ const wRaw=document.getElementById('editMeasurementWeight').value;
+ const updated={
+  ...m,
+  date,
+  w:wRaw===''?null:Number(wRaw),
+  fatMass:val('editMeasurementFatMass'),
+  fat:val('editMeasurementFat'),
+  muscle:val('editMeasurementMuscle'),
+  bmi:val('editMeasurementBmi'),
+  inbodyScore:val('editMeasurementInbodyScore')
+ };
+ if(!date)return alert('測定日を入力してください');
+ if(updated.w!==null&&(!Number.isFinite(updated.w)||updated.w<=0))return alert('体重は正しい数値で入力してください');
+ if(!isBodyCompRecord(updated))return alert('体組成の項目を1つ以上入力してください');
+ Object.assign(m,updated);
+ saveDB();
+ closeEditMeasurementModal();
+ renderAll();
+ alert('体組成記録を修正しました');
+}
 function val(id){let v=document.getElementById(id).value;return v===''?null:Number(v)}
 function saveGoals(){
  const optionalNumber=id=>{const v=document.getElementById(id).value;return v===''?null:Number(v)};
@@ -1573,15 +1808,12 @@ function renderTodayMealHistory(meals){
  el.innerHTML=sections.join('');
 }
 
-let compRange=90; // 30 | 90 | 'all'
-let compMetric='weight'; // 'weight' | 'fatMass' | 'fatPct' | 'muscle'
+let compMetric='weight'; // 'weight' | 'fatMass' | 'fatPct' | 'muscle' | 'bmi' | 'inbodyScore'
 
-function setCompRange(range){
- compRange=range;
- document.getElementById('compRange30')?.classList.toggle('active',range===30);
- document.getElementById('compRange90')?.classList.toggle('active',range===90);
- document.getElementById('compRangeAll')?.classList.toggle('active',range==='all');
- renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
+function isBodyCompRecord(m){
+ if(!m)return false;
+ const hasVal=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+ return hasVal(m.fatMass)||hasVal(m.fat)||hasVal(m.muscle)||hasVal(m.bmi)||hasVal(m.inbodyScore);
 }
 
 function setCompMetric(metric){
@@ -1625,7 +1857,7 @@ function drawCompTrendChart(points,metricMeta){
  if(!points.length){
   ctx.fillStyle='#687782';
   ctx.font='13px sans-serif';
-  ctx.fillText('この期間の測定データがありません',18,cssH/2);
+  ctx.fillText('体組成の測定データがありません',18,cssH/2);
   return;
  }
 
@@ -1634,7 +1866,7 @@ function drawCompTrendChart(points,metricMeta){
  let maxV=Math.ceil((Math.max(...vals)+0.2)*2)/2;
  if(maxV<=minV)maxV=minV+1;
 
- const left=44,right=cssW-12,top=12,bottom=cssH-28;
+ const left=44,right=cssW-14,top=18,bottom=cssH-28;
  const plotW=Math.max(10,right-left),plotH=Math.max(10,bottom-top);
 
  ctx.font='10px sans-serif';
@@ -1657,7 +1889,7 @@ function drawCompTrendChart(points,metricMeta){
  const xOfIdx=i=>n===1?(left+right)/2:left+(i/(n-1))*plotW;
  const yOf=pt=>top+((maxV-pt.val)/(maxV-minV))*plotH;
 
- // 測定日ごとの縦グリッド線と横軸ラベル（回数が増えるごとにプロットと目盛りが増加）
+ // 測定日ごとの縦グリッド線と横軸ラベル（測定回数が増えるごとにプロットと目盛りが増加）
  const fmtShort=dStr=>{
   const d=new Date(dateValue(dStr));
   return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
@@ -1700,8 +1932,15 @@ function drawCompTrendChart(points,metricMeta){
   const px=xOfIdx(i),py=yOf(pt);
   ctx.fillStyle=metricMeta.color;
   ctx.beginPath();
-  ctx.arc(px,py,3.5,0,Math.PI*2);
+  ctx.arc(px,py,3.8,0,Math.PI*2);
   ctx.fill();
+  if(n<=12){
+   ctx.fillStyle='#17232d';
+   ctx.font='bold 9.5px sans-serif';
+   ctx.textAlign=n===1?'center':(i===0?'left':(i===n-1?'right':'center'));
+   ctx.textBaseline='bottom';
+   ctx.fillText(fmt(pt.val),px,py-5);
+  }
  });
 }
 
@@ -1710,17 +1949,12 @@ function renderBodyCompositionChanges(sortedMs){
  const titleEl=document.getElementById('compChartTitle');
  if(!wrap)return;
 
- const valid=[...sortedMs].filter(x=>Number.isFinite(dateValue(x.date)));
- if(!valid.length){
-  wrap.innerHTML='<div class="empty">体組成を記録すると、体重・体脂肪量・体脂肪率・筋肉量の変化が表示されます。</div>';
+ const pool=[...sortedMs].filter(x=>Number.isFinite(dateValue(x.date))&&isBodyCompRecord(x));
+ if(!pool.length){
+  wrap.innerHTML='<div class="empty">体組成を記録すると、測定日ごとの体重・体脂肪量・体脂肪率・筋肉量・BMI・InBody点数の変化が表示されます。</div>';
   drawCompTrendChart([],{color:'#239875'});
   return;
  }
-
- const latestDateVal=dateValue(valid[valid.length-1].date);
- const startVal=compRange==='all'?dateValue(valid[0].date):latestDateVal-Number(compRange)*86400000;
- const ranged=compRange==='all'?valid:valid.filter(x=>dateValue(x.date)>=startVal&&dateValue(x.date)<=latestDateVal);
- const pool=ranged.length?ranged:valid;
 
  const metrics=[
   {
@@ -1754,11 +1988,27 @@ function renderBodyCompositionChanges(sortedMs){
    color:'#4788c7',
    preferDownGood:false,
    extract:m=>(m.muscle!=null&&m.muscle!==''&&Number.isFinite(Number(m.muscle)))?Number(m.muscle):null
+  },
+  {
+   key:'bmi',
+   label:'BMI',
+   unit:'',
+   color:'#6d7c89',
+   preferDownGood:true,
+   extract:m=>(m.bmi!=null&&m.bmi!==''&&Number.isFinite(Number(m.bmi)))?Number(m.bmi):null
+  },
+  {
+   key:'inbodyScore',
+   label:'InBody点数',
+   unit:'点',
+   color:'#7b5ec2',
+   preferDownGood:false,
+   extract:m=>(m.inbodyScore!=null&&m.inbodyScore!==''&&Number.isFinite(Number(m.inbodyScore)))?Number(m.inbodyScore):null
   }
  ];
 
  const activeMeta=metrics.find(m=>m.key===compMetric)||metrics[0];
- if(titleEl)titleEl.textContent=`${activeMeta.label}の推移（${compRange==='all'?'全期間':compRange+'日間'}）`;
+ if(titleEl)titleEl.textContent=`${activeMeta.label}の推移（測定日ごと・全${pool.length}回）`;
 
  const cardsHtml=metrics.map(m=>{
   const series=pool
@@ -1779,14 +2029,14 @@ function renderBodyCompositionChanges(sortedMs){
   const prevPt=series.length>=2?series[series.length-2]:null;
   const firstPt=series[0];
   const prevDelta=prevPt?formatSignedDelta(latestPt.val-prevPt.val,m.unit,m.preferDownGood):{text:'前回比 —',cls:'delta-flat'};
-  const spanDelta=series.length>=2?formatSignedDelta(latestPt.val-firstPt.val,m.unit,m.preferDownGood):{text:'期間比 —',cls:'delta-flat'};
+  const spanDelta=series.length>=2?formatSignedDelta(latestPt.val-firstPt.val,m.unit,m.preferDownGood):{text:'初回比 —',cls:'delta-flat'};
 
   return `
    <button type="button" class="comp-box${m.key===activeMeta.key?' active':''}" onclick="setCompMetric('${m.key}')">
     <div class="comp-box-title">${esc(m.label)}</div>
     <div class="comp-box-val">${fmt(latestPt.val)}${esc(m.unit)}</div>
     <div class="comp-delta ${prevDelta.cls}">前回比 ${esc(prevDelta.text)}</div>
-    <div class="comp-delta ${spanDelta.cls}">期間比 ${esc(spanDelta.text)}</div>
+    <div class="comp-delta ${spanDelta.cls}">初回比 ${esc(spanDelta.text)}</div>
    </button>
   `;
  }).join('');
@@ -1806,18 +2056,24 @@ function renderAll(){
  if(document.getElementById('goalPLabel'))document.getElementById('goalPLabel').textContent=fmt(db.goals.p||100);
  document.getElementById('sumKcal').textContent=fmt(k);document.getElementById('sumP').textContent=fmt(p);document.getElementById('sumF').textContent=fmt(f);document.getElementById('sumC').textContent=fmt(c);document.getElementById('kcalBar').style.width=Math.min(100,k/goal*100)+'%';
  drawNutritionRadar(todayNutritionTotals);
- let latest=[...db.measurements].filter(x=>x.w!==null&&x.w!==undefined&&x.w!=='').sort((a,b)=>b.date.localeCompare(a.date))[0];
+ let dwSorted=[...db.dailyWeights].filter(x=>x.w!==null&&x.w!==undefined&&x.w!==''&&Number.isFinite(Number(x.w))).sort((a,b)=>b.date.localeCompare(a.date));
+ let latest=dwSorted[0];
  document.getElementById('latestWeight').textContent=latest?fmt(latest.w):'未記録';
+ const dwHistEl=document.getElementById('dailyWeightHistory');
+ if(dwHistEl){
+  dwHistEl.innerHTML=dwSorted.length?dwSorted.map(x=>`<div class="item row"><div><b>${esc(x.date)}</b>　<span>${fmt(x.w)} kg</span></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="openEditDailyWeightModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="delItem('dailyWeights','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty" style="padding:10px">日々の体重記録はまだありません</div>';
+ }
  document.getElementById('todaySets').textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+x.sets,0);
  document.getElementById('todayMealCount').textContent=meals.length;
  renderTodayMealHistory(meals);
  let ts=[...db.trainings].sort((a,b)=>b.date.localeCompare(a.date));
- document.getElementById('trainingHistory').innerHTML=ts.length?ts.map(x=>`<div class="item row"><div><b>${esc(x.exercise)}</b><div class="small">${x.date}・${esc(x.part)}・${fmt(x.kg)}kg × ${x.reps}回 × ${x.sets}セット ${esc(x.memo||'')}</div></div><button class="danger" onclick="delItem('trainings','${x.id}')">削除</button></div>`).join(''):'<div class="empty">筋トレ記録はまだありません</div>';
+ document.getElementById('trainingHistory').innerHTML=ts.length?ts.map(x=>`<div class="item row"><div style="min-width:0"><b>${esc(x.exercise)}</b><div class="small">${x.date}・${esc(x.part)}・${fmt(x.kg)}kg × ${x.reps}回 × ${x.sets}セット ${esc(x.memo||'')}</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditTrainingModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('trainings','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">筋トレ記録はまだありません</div>';
 
  let ms=[...db.measurements].sort((a,b)=>b.date.localeCompare(a.date));
- if(ms.length){
+ let compMs=ms.filter(isBodyCompRecord);
+ if(compMs.length){
   const groups={};
-  ms.forEach(x=>{
+  compMs.forEach(x=>{
    const ym=String(x.date||'').slice(0,7)||'不明';
    if(!groups[ym])groups[ym]=[];
    groups[ym].push(x);
@@ -1827,11 +2083,11 @@ function renderAll(){
    const m=ym.match(/^(\d{4})-(\d{2})$/);
    const label=m?`${m[1]}年${Number(m[2])}月`:ym;
    const itemsHtml=groups[ym].map(x=>`<details class="measurement-detail item"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.date)}　${x.w!=null?fmt(x.w)+'kg':'体重未記録'}</b></span><span class="small">詳細を見る　▾</span></summary><div style="padding:10px 4px 2px"><div class="small">体重：${x.w!=null?fmt(x.w)+'kg':'未記録'}</div><div class="small">体脂肪率：${x.fat==null?'未記録':fmt(x.fat)+'%'}</div>
-<div class="small">体脂肪量：${getBodyFatMass(x)==null?'未記録':fmt(getBodyFatMass(x))+'kg'+(x.fatMass==null&&x.fat!=null?'（率から算出）':'')}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">BMI：${x.bmi==null?'未記録':fmt(x.bmi)}</div><div class="small">InBody点数：${x.inbodyScore==null?'未記録':fmt(x.inbodyScore)+'点'}</div><button class="danger" style="margin-top:8px" onclick="delItem('measurements','${x.id}')">この記録を削除</button></div></details>`).join('');
+<div class="small">体脂肪量：${getBodyFatMass(x)==null?'未記録':fmt(getBodyFatMass(x))+'kg'+(x.fatMass==null&&x.fat!=null?'（率から算出）':'')}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">BMI：${x.bmi==null?'未記録':fmt(x.bmi)}</div><div class="small">InBody点数：${x.inbodyScore==null?'未記録':fmt(x.inbodyScore)+'点'}</div><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="secondary" style="padding:7px 12px;font-size:12px" onclick="openEditMeasurementModal('${x.id}')">この記録を修正</button><button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="delItem('measurements','${x.id}')">削除</button></div></div></details>`).join('');
    return `<details class="month-group"${idx===0?' open':''}><summary class="month-summary"><span>${esc(label)} <span class="small" style="font-weight:normal">（${groups[ym].length}件）</span></span><span class="small">開閉 ▾</span></summary><div class="month-items">${itemsHtml}</div></details>`;
   }).join('');
  }else{
-  document.getElementById('measurementHistory').innerHTML='<div class="empty">測定記録はまだありません</div>';
+  document.getElementById('measurementHistory').innerHTML='<div class="empty">体組成の測定記録はまだありません</div>';
  }
 
  document.getElementById('goalInput').value=goal;
@@ -1843,14 +2099,14 @@ function renderAll(){
  document.getElementById('targetWeightInput').value=db.goals.weight??'';document.getElementById('targetFatInput').value=db.goals.fat??'';document.getElementById('targetMuscleInput').value=db.goals.muscle??'';document.getElementById('targetDateInput').value=db.goals.date||'';
  document.getElementById('customFoodList').innerHTML=db.customFoods.length?db.customFoods.map(x=>`<div class="item row"><div style="min-width:0"><div><b>${esc(x.name)}</b>${x.jan?` <span class="small">(${esc(x.jan)})</span>`:''}</div><div class="small">${fmt(x.kcal)}kcal・P${fmt(x.p)} F${fmt(x.f)} C${fmt(x.c)} 食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g / 100g</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditCustomFoodModal('${x.id}')">編集</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('customFoods','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">マイメニューはありません</div>';
  renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
- drawChart(ms);
+ drawChart(dwSorted);
 }
 
 function setChartRange(range){
  chartRange=range;
  selectedChartIndex=-1;
  document.querySelectorAll('.chart-ranges button').forEach(b=>b.classList.toggle('active',String(b.dataset.range)===String(range)));
- drawChart([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
+ drawChart([...db.dailyWeights].sort((a,b)=>a.date.localeCompare(b.date)));
 }
 function dateValue(s){
  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -2003,7 +2259,7 @@ function selectChartPoint(event){
  }
 }
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bodylog-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.meals||!d.trainings||!d.measurements)throw Error();if(confirm('現在のデータを読み込んだバックアップで置き換えますか？')){db=d;saveDB();renderAll();renderFoodSearch();alert('復元しました')}}catch(err){alert('バックアップファイルを読み込めませんでした')}};r.readAsText(file);e.target.value=''}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.meals||!d.trainings||!d.measurements)throw Error();if(confirm('現在のデータを読み込んだバックアップで置き換えますか？')){db=normalizeDB(d);saveDB();renderAll();renderFoodSearch();alert('復元しました')}}catch(err){alert('バックアップファイルを読み込めませんでした')}};r.readAsText(file);e.target.value=''}
 function clearData(){if(confirm('本当にすべての記録を削除しますか？')){localStorage.removeItem(KEY);db=loadDB();renderAll();renderFoodSearch()}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('weightChart')?.addEventListener('click',selectChartPoint);
