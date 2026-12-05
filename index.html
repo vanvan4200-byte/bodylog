@@ -71,6 +71,16 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .meal-group-snack{border-left-color:#8e5bc2;background:#fbf8fe}
 .meal-group-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid #e7edf0}
 .meal-group .item{padding:8px 0}
+.comp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.comp-box{background:#f5f8f9;border-radius:12px;padding:10px 11px;border:1px solid transparent;cursor:pointer;text-align:left}
+.comp-box.active{background:#f1f9f6;border-color:var(--green)}
+.comp-box-title{font-size:11px;color:var(--muted);font-weight:700}
+.comp-box-val{font-size:18px;font-weight:800;margin:3px 0;color:var(--ink)}
+.comp-delta{font-size:11px;font-weight:650;line-height:1.4}
+.delta-up{color:#b86b0f}
+.delta-down{color:#1f7a5c}
+.delta-flat{color:var(--muted)}
+#compTrendChart{width:100%;height:210px;display:block}
 </style>
 </head>
 <body>
@@ -230,12 +240,38 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 
 <!-- 分析タブ -->
 <section id="analysis" class="page hidden">
+ <h2>体組成の変化</h2>
+ <div class="card">
+  <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+   <span class="small" id="compPeriodLabel" style="font-weight:700;color:var(--ink)">最新・前回比・期間変化</span>
+   <div class="meal-view-toggle" role="tablist" aria-label="体組成変化の集計期間">
+    <button type="button" id="compRange30" onclick="setCompRange(30)">1か月</button>
+    <button type="button" id="compRange90" class="active" onclick="setCompRange(90)">3か月</button>
+    <button type="button" id="compRangeAll" onclick="setCompRange('all')">全期間</button>
+   </div>
+  </div>
+  <div id="compChangeSummary"></div>
+  <div class="radar-wrap">
+   <div class="radar-head">
+    <span class="small" id="compChartTitle" style="font-weight:700;color:var(--ink)">体重の推移</span>
+    <span class="small">タップで指標切替</span>
+   </div>
+   <canvas id="compTrendChart" style="height:210px"></canvas>
+  </div>
+ </div>
+
  <h2>体組成を記録</h2>
  <div class="card">
   <label>測定日</label><input id="measureDate" type="date">
-  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="65.6"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>ウエスト（cm）</label><input id="waist" type="number" step=".1" placeholder="任意"></div></div>
+  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="65.6"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>ウエスト（cm）</label><input id="waist" type="number" step=".1" placeholder="任意"></div></div>
   <button style="width:100%" onclick="addMeasurement()">測定値を保存</button>
  </div>
+
+ <h2>測定履歴</h2><div class="card" id="measurementHistory"></div>
+</section>
+
+<!-- 設定タブ -->
+<section id="settings" class="page hidden">
  <h2>目標設定</h2>
  <div class="card">
   <h3>ボディメイク目標</h3>
@@ -257,11 +293,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   <button class="secondary" style="width:100%" onclick="saveGoals()">目標を保存</button>
   <div class="small" style="margin-top:9px">未設定の項目は空欄のままで構いません。目標はこのスマホ内に保存されます。</div>
  </div>
- <h2>測定履歴</h2><div class="card" id="measurementHistory"></div>
-</section>
 
-<!-- 設定タブ -->
-<section id="settings" class="page hidden">
  <h2>設定・データ管理</h2>
  <div class="card"><h3>データのバックアップ</h3><p class="small">記録はこのスマホのブラウザ内に保存されます。ブラウザのデータ消去や端末変更で失われる場合があるため、定期的にバックアップしてください。</p><div class="actions"><button onclick="exportData()">バックアップを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button></div><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
  <div class="card"><h3>マイメニュー（登録食品）</h3><div id="customFoodList"></div></div>
@@ -1192,7 +1224,7 @@ function saveHomeWeight(){
  alert('体重を保存しました');
 }
 
-function addMeasurement(){let date=document.getElementById('measureDate').value,w=document.getElementById('measureWeight').value;if(!date||w==='')return alert('測定日と体重を入力してください');db.measurements.push({id:crypto.randomUUID(),date,w:Number(w),fat:val('bodyFat'),muscle:val('muscleMass'),waist:val('waist')});saveDB();['measureWeight','bodyFat','muscleMass','waist'].forEach(id=>document.getElementById(id).value='');renderAll();alert('測定値を保存しました')}
+function addMeasurement(){let date=document.getElementById('measureDate').value,w=document.getElementById('measureWeight').value;if(!date||w==='')return alert('測定日と体重を入力してください');db.measurements.push({id:crypto.randomUUID(),date,w:Number(w),fatMass:val('bodyFatMass'),fat:val('bodyFat'),muscle:val('muscleMass'),waist:val('waist')});saveDB();['measureWeight','bodyFatMass','bodyFat','muscleMass','waist'].forEach(id=>document.getElementById(id).value='');renderAll();alert('測定値を保存しました')}
 function val(id){let v=document.getElementById(id).value;return v===''?null:Number(v)}
 function saveGoals(){
  const optionalNumber=id=>{const v=document.getElementById(id).value;return v===''?null:Number(v)};
@@ -1541,6 +1573,218 @@ function renderTodayMealHistory(meals){
  el.innerHTML=sections.join('');
 }
 
+let compRange=90; // 30 | 90 | 'all'
+let compMetric='weight'; // 'weight' | 'fatMass' | 'fatPct' | 'muscle'
+
+function setCompRange(range){
+ compRange=range;
+ document.getElementById('compRange30')?.classList.toggle('active',range===30);
+ document.getElementById('compRange90')?.classList.toggle('active',range===90);
+ document.getElementById('compRangeAll')?.classList.toggle('active',range==='all');
+ renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
+}
+
+function setCompMetric(metric){
+ compMetric=metric;
+ renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
+}
+
+function getBodyFatMass(m){
+ if(!m)return null;
+ if(m.fatMass!=null&&m.fatMass!==''&&Number.isFinite(Number(m.fatMass)))return Number(m.fatMass);
+ const w=Number(m.w);
+ const fat=Number(m.fat);
+ if(m.w!=null&&m.w!==''&&m.fat!=null&&m.fat!==''&&Number.isFinite(w)&&Number.isFinite(fat)&&w>0&&fat>=0){
+  return (w*fat)/100;
+ }
+ return null;
+}
+
+function formatSignedDelta(diff,unit,preferDownGood=true){
+ if(diff===null||!Number.isFinite(diff))return {text:'比較データなし',cls:'delta-flat'};
+ const rounded=Math.round(diff*10)/10;
+ if(Math.abs(rounded)<0.05)return {text:`±0${unit}`,cls:'delta-flat'};
+ const sign=rounded>0?'+':'';
+ const isGood=preferDownGood?(rounded<0):(rounded>0);
+ return {text:`${sign}${fmt(rounded)}${unit}`,cls:isGood?'delta-down':'delta-up'};
+}
+
+function drawCompTrendChart(points,metricMeta){
+ const cv=document.getElementById('compTrendChart');
+ if(!cv)return;
+ const rect=cv.getBoundingClientRect();
+ const cssW=Math.max(260,Math.floor(rect.width||cv.clientWidth||320));
+ const cssH=Math.max(170,Math.floor(rect.height||cv.clientHeight||210));
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.floor(cssW*dpr);
+ cv.height=Math.floor(cssH*dpr);
+ const ctx=cv.getContext('2d');
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,cssW,cssH);
+
+ if(!points.length){
+  ctx.fillStyle='#687782';
+  ctx.font='13px sans-serif';
+  ctx.fillText('この期間の測定データがありません',18,cssH/2);
+  return;
+ }
+
+ const vals=points.map(p=>p.val);
+ let minV=Math.floor((Math.min(...vals)-0.2)*2)/2;
+ let maxV=Math.ceil((Math.max(...vals)+0.2)*2)/2;
+ if(maxV<=minV)maxV=minV+1;
+
+ const left=44,right=cssW-12,top=12,bottom=cssH-28;
+ const plotW=Math.max(10,right-left),plotH=Math.max(10,bottom-top);
+
+ ctx.font='10px sans-serif';
+ ctx.textAlign='right';
+ ctx.textBaseline='middle';
+ ctx.fillStyle='#687782';
+ ctx.strokeStyle='#e3e9ed';
+ ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){
+  const v=maxV-(i*(maxV-minV))/4;
+  const y=top+(i*plotH)/4;
+  ctx.beginPath();
+  ctx.moveTo(left,y);
+  ctx.lineTo(right,y);
+  ctx.stroke();
+  ctx.fillText(v.toFixed(1),left-6,y);
+ }
+
+ const firstT=dateValue(points[0].date);
+ const lastT=dateValue(points[points.length-1].date);
+ const spanT=Math.max(1,lastT-firstT);
+ const xOf=pt=>points.length===1?(left+right)/2:left+((dateValue(pt.date)-firstT)/spanT)*plotW;
+ const yOf=pt=>top+((maxV-pt.val)/(maxV-minV))*plotH;
+
+ ctx.strokeStyle=metricMeta.color;
+ ctx.lineWidth=2.5;
+ ctx.lineJoin='round';
+ ctx.lineCap='round';
+ ctx.beginPath();
+ points.forEach((pt,i)=>{
+  const px=xOf(pt),py=yOf(pt);
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+ });
+ ctx.stroke();
+
+ points.forEach(pt=>{
+  const px=xOf(pt),py=yOf(pt);
+  ctx.fillStyle=metricMeta.color;
+  ctx.beginPath();
+  ctx.arc(px,py,3.5,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ const fmtShort=dStr=>{
+  const d=new Date(dateValue(dStr));
+  return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
+ };
+ ctx.fillStyle='#687782';
+ ctx.textAlign='center';
+ ctx.textBaseline='top';
+ const midIdx=Math.floor((points.length-1)/2);
+ ctx.fillText(fmtShort(points[0].date),left,bottom+6);
+ if(points.length>2)ctx.fillText(fmtShort(points[midIdx].date),(left+right)/2,bottom+6);
+ ctx.fillText(fmtShort(points[points.length-1].date),right,bottom+6);
+}
+
+function renderBodyCompositionChanges(sortedMs){
+ const wrap=document.getElementById('compChangeSummary');
+ const titleEl=document.getElementById('compChartTitle');
+ if(!wrap)return;
+
+ const valid=[...sortedMs].filter(x=>Number.isFinite(dateValue(x.date)));
+ if(!valid.length){
+  wrap.innerHTML='<div class="empty">体組成を記録すると、体重・体脂肪量・体脂肪率・筋肉量の変化が表示されます。</div>';
+  drawCompTrendChart([],{color:'#239875'});
+  return;
+ }
+
+ const latestDateVal=dateValue(valid[valid.length-1].date);
+ const startVal=compRange==='all'?dateValue(valid[0].date):latestDateVal-Number(compRange)*86400000;
+ const ranged=compRange==='all'?valid:valid.filter(x=>dateValue(x.date)>=startVal&&dateValue(x.date)<=latestDateVal);
+ const pool=ranged.length?ranged:valid;
+
+ const metrics=[
+  {
+   key:'weight',
+   label:'体重',
+   unit:'kg',
+   color:'#239875',
+   preferDownGood:true,
+   extract:m=>(m.w!=null&&m.w!==''&&Number.isFinite(Number(m.w)))?Number(m.w):null
+  },
+  {
+   key:'fatMass',
+   label:'体脂肪量',
+   unit:'kg',
+   color:'#e2a33b',
+   preferDownGood:true,
+   extract:m=>getBodyFatMass(m)
+  },
+  {
+   key:'fatPct',
+   label:'体脂肪率',
+   unit:'%',
+   color:'#c9685b',
+   preferDownGood:true,
+   extract:m=>(m.fat!=null&&m.fat!==''&&Number.isFinite(Number(m.fat)))?Number(m.fat):null
+  },
+  {
+   key:'muscle',
+   label:'筋肉量',
+   unit:'kg',
+   color:'#4788c7',
+   preferDownGood:false,
+   extract:m=>(m.muscle!=null&&m.muscle!==''&&Number.isFinite(Number(m.muscle)))?Number(m.muscle):null
+  }
+ ];
+
+ const activeMeta=metrics.find(m=>m.key===compMetric)||metrics[0];
+ if(titleEl)titleEl.textContent=`${activeMeta.label}の推移（${compRange==='all'?'全期間':compRange+'日間'}）`;
+
+ const cardsHtml=metrics.map(m=>{
+  const series=pool
+   .map(item=>({date:item.date,val:m.extract(item)}))
+   .filter(pt=>pt.val!==null);
+
+  if(!series.length){
+   return `
+    <button type="button" class="comp-box${m.key===activeMeta.key?' active':''}" onclick="setCompMetric('${m.key}')">
+     <div class="comp-box-title">${esc(m.label)}</div>
+     <div class="comp-box-val">未記録</div>
+     <div class="comp-delta delta-flat">記録待ち</div>
+    </button>
+   `;
+  }
+
+  const latestPt=series[series.length-1];
+  const prevPt=series.length>=2?series[series.length-2]:null;
+  const firstPt=series[0];
+  const prevDelta=prevPt?formatSignedDelta(latestPt.val-prevPt.val,m.unit,m.preferDownGood):{text:'前回比 —',cls:'delta-flat'};
+  const spanDelta=series.length>=2?formatSignedDelta(latestPt.val-firstPt.val,m.unit,m.preferDownGood):{text:'期間比 —',cls:'delta-flat'};
+
+  return `
+   <button type="button" class="comp-box${m.key===activeMeta.key?' active':''}" onclick="setCompMetric('${m.key}')">
+    <div class="comp-box-title">${esc(m.label)}</div>
+    <div class="comp-box-val">${fmt(latestPt.val)}${esc(m.unit)}</div>
+    <div class="comp-delta ${prevDelta.cls}">前回比 ${esc(prevDelta.text)}</div>
+    <div class="comp-delta ${spanDelta.cls}">期間比 ${esc(spanDelta.text)}</div>
+   </button>
+  `;
+ }).join('');
+
+ wrap.innerHTML=`<div class="comp-grid">${cardsHtml}</div>`;
+
+ const activeSeries=pool
+  .map(item=>({date:item.date,val:activeMeta.extract(item)}))
+  .filter(pt=>pt.val!==null);
+ drawCompTrendChart(activeSeries,activeMeta);
+}
+
 function renderAll(){
  let meals=db.meals.filter(x=>x.date===today()),sum=k=>meals.reduce((a,x)=>a+(Number(x[k])||0),0),k=sum('kcal'),p=sum('p'),f=sum('f'),c=sum('c'),fiber=sum('fiber'),salt=sum('salt'),goal=db.goals.kcal||2100;
  todayNutritionTotals={kcal:k,p,f,c,fiber,salt};
@@ -1568,7 +1812,8 @@ function renderAll(){
   document.getElementById('measurementHistory').innerHTML=monthKeys.map((ym,idx)=>{
    const m=ym.match(/^(\d{4})-(\d{2})$/);
    const label=m?`${m[1]}年${Number(m[2])}月`:ym;
-   const itemsHtml=groups[ym].map(x=>`<details class="measurement-detail item"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.date)}　${x.w!=null?fmt(x.w)+'kg':'体重未記録'}</b></span><span class="small">詳細を見る　▾</span></summary><div style="padding:10px 4px 2px"><div class="small">体重：${x.w!=null?fmt(x.w)+'kg':'未記録'}</div><div class="small">体脂肪率：${x.fat==null?'未記録':fmt(x.fat)+'%'}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">ウエスト：${x.waist==null?'未記録':fmt(x.waist)+'cm'}</div><button class="danger" style="margin-top:8px" onclick="delItem('measurements','${x.id}')">この記録を削除</button></div></details>`).join('');
+   const itemsHtml=groups[ym].map(x=>`<details class="measurement-detail item"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.date)}　${x.w!=null?fmt(x.w)+'kg':'体重未記録'}</b></span><span class="small">詳細を見る　▾</span></summary><div style="padding:10px 4px 2px"><div class="small">体重：${x.w!=null?fmt(x.w)+'kg':'未記録'}</div><div class="small">体脂肪率：${x.fat==null?'未記録':fmt(x.fat)+'%'}</div>
+<div class="small">体脂肪量：${getBodyFatMass(x)==null?'未記録':fmt(getBodyFatMass(x))+'kg'+(x.fatMass==null&&x.fat!=null?'（率から算出）':'')}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">ウエスト：${x.waist==null?'未記録':fmt(x.waist)+'cm'}</div><button class="danger" style="margin-top:8px" onclick="delItem('measurements','${x.id}')">この記録を削除</button></div></details>`).join('');
    return `<details class="month-group"${idx===0?' open':''}><summary class="month-summary"><span>${esc(label)} <span class="small" style="font-weight:normal">（${groups[ym].length}件）</span></span><span class="small">開閉 ▾</span></summary><div class="month-items">${itemsHtml}</div></details>`;
   }).join('');
  }else{
@@ -1583,6 +1828,7 @@ function renderAll(){
  document.getElementById('saltGoalInput').value=db.goals.salt??7.5;
  document.getElementById('targetWeightInput').value=db.goals.weight??'';document.getElementById('targetFatInput').value=db.goals.fat??'';document.getElementById('targetMuscleInput').value=db.goals.muscle??'';document.getElementById('targetDateInput').value=db.goals.date||'';
  document.getElementById('customFoodList').innerHTML=db.customFoods.length?db.customFoods.map(x=>`<div class="item row"><div style="min-width:0"><div><b>${esc(x.name)}</b>${x.jan?` <span class="small">(${esc(x.jan)})</span>`:''}</div><div class="small">${fmt(x.kcal)}kcal・P${fmt(x.p)} F${fmt(x.f)} C${fmt(x.c)} 食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g / 100g</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditCustomFoodModal('${x.id}')">編集</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('customFoods','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">マイメニューはありません</div>';
+ renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
  drawChart(ms);
 }
 
