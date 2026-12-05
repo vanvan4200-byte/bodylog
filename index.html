@@ -95,7 +95,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .gym-ex-title{font-size:15px;font-weight:800;color:var(--ink)}
 .gym-prev-hint{background:#f1f7f5;border:1px solid #d1e7df;color:#1d5e4a;border-radius:8px;padding:6px 9px;font-size:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .gym-set-row{display:grid;grid-template-columns:34px 1fr 1fr 38px 28px;gap:5px;align-items:center;background:#fff;border:1px solid #e2e9ed;border-radius:9px;padding:5px 7px;margin-bottom:5px;transition:background .15s,border-color .15s}
-.gym-set-row.done{background:#e8f71;background:#e8f7f1;border-color:#7bc4ab}
+.gym-set-row.done{background:#e8f7f1;border-color:#7bc4ab}
 .gym-set-num{font-size:11px;font-weight:800;color:var(--navy);text-align:center}
 .gym-set-unit{display:flex;align-items:center;gap:3px;min-width:0}
 .gym-set-unit input{margin:0;padding:6px 6px;font-size:14px;min-width:0}
@@ -499,7 +499,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
    <option value="カスタム">カスタム</option>
   </select>
   <label>初期種目（1行に1種目ずつ入力・後から追加も可）</label>
-  <textarea id="newMenuExercisesText" rows="4" style="width:100%;border:1px solid #dce4e8;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;margin:4px 0 8px" placeholder="ダンベルプレス&#10;ショルダープレス&#10;サイドレイズ"></textarea>
+  <textarea id="newMenuExercisesText" rows="4" style="width:100%;border:1px solid #dce4e8;border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit;margin:4px 0 8px" placeholder="ダンベルプレス&#10;ショルダープレス&#10;サイドレイズ"></textarea>
   <div class="actions" style="margin-top:6px">
    <button type="button" onclick="saveNewTrainingMenu()">メニューを作成</button>
    <button type="button" class="secondary" onclick="closeAddMenuModal()">キャンセル</button>
@@ -1681,8 +1681,7 @@ function saveNewTrainingMenu(){
  const name=document.getElementById('newMenuName').value.trim();
  const place=document.getElementById('newMenuPlace').value;
  const rawLines=document.getElementById('newMenuExercisesText').value
-  .split(/?
-/)
+  .split(/\r?\n/)
   .map(s=>s.trim())
   .filter(Boolean);
  if(!name)return alert('メニュー名を入力してください');
