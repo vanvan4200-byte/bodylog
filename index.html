@@ -81,6 +81,27 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .delta-down{color:#1f7a5c}
 .delta-flat{color:var(--muted)}
 #compTrendChart{width:100%;height:210px;display:block}
+.gym-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 8px}
+.gym-chip{border:1px solid #dce4e8;background:#f5f8f9;color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:650;cursor:pointer}
+.gym-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gym-prev-hint{background:#f2f8f6;border:1px solid #cfe7df;color:#1d5e4a;border-radius:10px;padding:7px 10px;font-size:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gym-set-header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px}
+.gym-mini-btn{padding:4px 8px;font-size:11px;border-radius:7px}
+.gym-set-row{display:grid;grid-template-columns:46px 1fr 1fr auto;gap:6px;align-items:center;background:#f7fafb;border:1px solid #e6edf0;border-radius:10px;padding:6px 8px;margin-bottom:6px}
+.gym-set-num{font-size:12px;font-weight:800;color:var(--navy);text-align:center}
+.gym-set-row input{margin:0;padding:7px 8px;font-size:14px}
+.gym-set-unit{display:flex;align-items:center;gap:3px}
+.gym-set-unit span{font-size:11px;color:var(--muted);font-weight:650;white-space:nowrap}
+.gym-set-del{background:#fff0ef;color:#b33b32;padding:6px 8px;font-size:12px;border-radius:8px;line-height:1}
+.gym-hist-card{padding:11px 0;border-bottom:1px solid var(--line)}
+.gym-hist-card:last-child{border-bottom:0}
+.gym-hist-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gym-hist-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.gym-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef3f6;color:#2c4252}
+.gym-tag-max{background:#e3f5ee;color:#1b6e53}
+.gym-tag-vol{background:#fff3db;color:#9e5f0b}
+.gym-set-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.gym-set-pill{font-size:11px;background:#f4f7f8;border:1px solid #e2e8ec;color:var(--ink);padding:3px 8px;border-radius:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -233,16 +254,58 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 
 <!-- 筋トレタブ -->
 <section id="training" class="page hidden">
- <h2>筋トレを記録</h2>
+ <h2>ジム記録・トレーニング</h2>
  <div class="card">
-  <label>トレーニング日</label><input id="trainingDate" type="date">
-  <label>部位</label><select id="bodyPart"><option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option></select>
-  <label>種目</label><input id="exercise" list="exerciseList" placeholder="例：ダンベルプレス">
+  <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+   <div style="flex:1;min-width:170px">
+    <label>トレーニング日</label>
+    <input id="trainingDate" type="date" style="margin-bottom:0" onchange="onTrainingDateOrExerciseChange()">
+   </div>
+   <div id="trainingDayStats" class="small" style="text-align:right;line-height:1.45">
+    選択日：0セット / 総負荷 0kg
+   </div>
+  </div>
+
+  <div class="formgrid" style="margin-top:6px">
+   <div>
+    <label>部位</label>
+    <select id="bodyPart" onchange="renderExerciseQuickChips()">
+     <option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option>
+    </select>
+   </div>
+   <div>
+    <label>種目</label>
+    <input id="exercise" list="exerciseList" placeholder="例：ダンベルプレス" oninput="onTrainingDateOrExerciseChange()" onchange="onTrainingDateOrExerciseChange()">
+   </div>
+  </div>
   <datalist id="exerciseList"><option>ダンベルプレス</option><option>フロアプレス</option><option>腕立て伏せ</option><option>ワンハンドロー</option><option>ダンベルロー</option><option>ショルダープレス</option><option>サイドレイズ</option><option>アームカール</option><option>ハンマーカール</option><option>ゴブレットスクワット</option><option>ランジ</option><option>クランチ</option></datalist>
-  <div class="formgrid"><div><label>重量（kg）</label><input id="weightKg" type="number" min="0" step=".5" placeholder="例：10"></div><div><label>回数（回）</label><input id="reps" type="number" min="1" placeholder="例：10"></div><div><label>セット数</label><input id="sets" type="number" min="1" value="3"></div><div><label>メモ</label><input id="trainingMemo" placeholder="フォームなど"></div></div>
-  <button style="width:100%" onclick="addTraining()">トレーニングを保存</button>
+
+  <div id="exerciseQuickChips" class="gym-chips"></div>
+  <div id="prevExerciseHint" class="gym-prev-hint hidden"></div>
+
+  <div class="gym-set-header">
+   <span class="small" style="font-weight:700;color:var(--ink)">セット記録（重量 × 回数）</span>
+   <div style="display:flex;gap:4px">
+    <button type="button" class="secondary gym-mini-btn" onclick="stepAllSetWeights(-2.5)">-2.5kg</button>
+    <button type="button" class="secondary gym-mini-btn" onclick="stepAllSetWeights(2.5)">+2.5kg</button>
+   </div>
+  </div>
+  <div id="gymSetRows"></div>
+  <button type="button" class="secondary" style="width:100%;padding:8px 10px;font-size:13px;margin-top:4px;margin-bottom:8px" onclick="addGymSetRow()">＋ セットを追加</button>
+
+  <label>メモ</label>
+  <input id="trainingMemo" placeholder="フォーム・休憩時間・コンディションなど">
+  <button style="width:100%" onclick="addTraining()">種目記録を保存</button>
  </div>
- <h2>トレーニング履歴</h2><div class="card" id="trainingHistory"></div>
+
+ <div class="row" style="margin:14px 2px 8px;flex-wrap:wrap">
+  <h2 style="margin:0">トレーニング履歴</h2>
+  <select id="trainingFilterPart" style="width:auto;margin:0;padding:6px 10px;font-size:12px" onchange="renderAll()">
+   <option value="all">すべての部位</option>
+   <option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option>
+  </select>
+ </div>
+ <div class="card" id="trainingHistory"></div>
 </section>
 
 <!-- 分析タブ -->
@@ -1311,7 +1374,201 @@ async function lookupJanCode(rawCode){
  alert(`JANコード「${code}」はWebデータベースにも未登録でした。パッケージの栄養成分を入力してマイメニューに登録してください。`);
 }
 
-function addTraining(){let date=document.getElementById('trainingDate').value,part=document.getElementById('bodyPart').value,exercise=document.getElementById('exercise').value.trim(),kg=Number(document.getElementById('weightKg').value)||0,reps=Number(document.getElementById('reps').value),sets=Number(document.getElementById('sets').value),memo=document.getElementById('trainingMemo').value;if(!date||!exercise||!(reps>0)||!(sets>0))return alert('日付・種目・回数・セット数を入力してください');db.trainings.push({id:crypto.randomUUID(),date,part,exercise,kg,reps,sets,memo});saveDB();document.getElementById('exercise').value='';document.getElementById('weightKg').value='';document.getElementById('reps').value='';document.getElementById('trainingMemo').value='';renderAll();alert('筋トレを記録しました')}
+let gymDraftSets=[{kg:10,reps:10}];
+let lastAppliedPrevHintKey='';
+
+function getTrainingSetsList(t){
+ if(Array.isArray(t.setDetails)&&t.setDetails.length){
+  return t.setDetails.map(s=>({kg:Number(s.kg)||0,reps:Number(s.reps)||0}));
+ }
+ const cnt=Math.max(1,Number(t.sets)||1);
+ const kg=Number(t.kg)||0;
+ const reps=Number(t.reps)||0;
+ return Array.from({length:cnt},()=>({kg,reps}));
+}
+
+function getTrainingStats(t){
+ const list=getTrainingSetsList(t);
+ const setsCount=list.length;
+ const maxKg=list.reduce((m,s)=>Math.max(m,Number(s.kg)||0),0);
+ const totalVol=list.reduce((sum,s)=>sum+(Number(s.kg)||0)*(Number(s.reps)||0),0);
+ const summaryText=list.map(s=>`${fmt(s.kg)}kg×${s.reps}回`).join(' / ');
+ return {list,setsCount,maxKg,totalVol,summaryText};
+}
+
+function renderGymSetRows(){
+ const el=document.getElementById('gymSetRows');
+ if(!el)return;
+ if(!gymDraftSets.length)gymDraftSets=[{kg:10,reps:10}];
+ el.innerHTML=gymDraftSets.map((s,idx)=>`
+  <div class="gym-set-row">
+   <div class="gym-set-num">${idx+1}S</div>
+   <div class="gym-set-unit">
+    <input type="number" min="0" step=".5" value="${s.kg!==''&&s.kg!=null?fmt(s.kg):''}" placeholder="kg" oninput="updateGymSetVal(${idx},'kg',this.value)">
+    <span>kg</span>
+   </div>
+   <div class="gym-set-unit">
+    <input type="number" min="1" step="1" value="${s.reps!==''&&s.reps!=null?s.reps:''}" placeholder="回" oninput="updateGymSetVal(${idx},'reps',this.value)">
+    <span>回</span>
+   </div>
+   <button type="button" class="gym-set-del" title="セット削除" onclick="removeGymSetRow(${idx})">×</button>
+  </div>
+ `).join('');
+}
+
+function updateGymSetVal(idx,field,raw){
+ if(!gymDraftSets[idx])return;
+ gymDraftSets[idx][field]=raw===''?'':Number(raw);
+}
+
+function addGymSetRow(){
+ const last=gymDraftSets[gymDraftSets.length-1]||{kg:10,reps:10};
+ gymDraftSets.push({
+  kg:last.kg!==''&&last.kg!=null?Number(last.kg):10,
+  reps:last.reps!==''&&last.reps!=null?Number(last.reps):10
+ });
+ renderGymSetRows();
+}
+
+function removeGymSetRow(idx){
+ if(gymDraftSets.length<=1)return alert('最低1セットは必要です');
+ gymDraftSets.splice(idx,1);
+ renderGymSetRows();
+}
+
+function stepAllSetWeights(delta){
+ gymDraftSets=gymDraftSets.map(s=>{
+  const cur=Number(s.kg)||0;
+  return {...s,kg:Math.max(0,Math.round((cur+delta)*10)/10)};
+ });
+ renderGymSetRows();
+}
+
+function renderExerciseQuickChips(){
+ const part=document.getElementById('bodyPart')?.value||'';
+ const curEx=(document.getElementById('exercise')?.value||'').trim();
+ const chipsEl=document.getElementById('exerciseQuickChips');
+ if(!chipsEl)return;
+ const partMap={
+  '胸':['ダンベルプレス','フロアプレス','腕立て伏せ','チェストプレス','インクラインプレス'],
+  '背中':['ワンハンドロー','ダンベルロー','ラットプルダウン','シーテッドロー','懸垂'],
+  '肩':['ショルダープレス','サイドレイズ','フロントレイズ','リアレイズ'],
+  '腕':['アームカール','ハンマーカール','トライセプスエクステンション','ディップス'],
+  '脚':['ゴブレットスクワット','ランジ','レッグプレス','レッグカール','カーフレイズ'],
+  '腹筋':['クランチ','レッグレイズ','プランク','アブローラー'],
+  '全身':['バーピー','ケトルベルスイング','デッドリフト','クリーン']
+ };
+ const fromHistory=[...new Set(
+  db.trainings
+   .filter(t=>(!part||t.part===part)&&t.exercise)
+   .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+   .map(t=>t.exercise.trim())
+ )];
+ const defaults=partMap[part]||['ダンベルプレス','ダンベルロー','ゴブレットスクワット'];
+ const candidates=[...new Set([...fromHistory,...defaults])].slice(0,7);
+ chipsEl.innerHTML=candidates.map(name=>`
+  <button type="button" class="gym-chip${curEx===name?' active':''}" onclick="selectQuickExercise('${esc(name).replace(/'/g,"&#39;")}')">${esc(name)}</button>
+ `).join('');
+}
+
+function selectQuickExercise(name){
+ const exInput=document.getElementById('exercise');
+ if(exInput)exInput.value=name;
+ onTrainingDateOrExerciseChange();
+}
+
+function onTrainingDateOrExerciseChange(){
+ const dateVal=document.getElementById('trainingDate')?.value||today();
+ const exVal=(document.getElementById('exercise')?.value||'').trim();
+ renderExerciseQuickChips();
+ updateTrainingDayStats(dateVal);
+
+ const hintEl=document.getElementById('prevExerciseHint');
+ if(!hintEl)return;
+ if(!exVal){
+  hintEl.classList.add('hidden');
+  hintEl.innerHTML='';
+  return;
+ }
+ const prevList=db.trainings
+  .filter(t=>t.exercise&&t.exercise.trim().toLowerCase()===exVal.toLowerCase())
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!prevList.length){
+  hintEl.classList.add('hidden');
+  hintEl.innerHTML='';
+  return;
+ }
+ const latest=prevList[0];
+ const st=getTrainingStats(latest);
+ const bestMax=prevList.reduce((m,x)=>Math.max(m,getTrainingStats(x).maxKg),0);
+ hintEl.classList.remove('hidden');
+ hintEl.innerHTML=`
+  <div><b>前回（${esc(latest.date)}）:</b> ${esc(st.summaryText)} <span class="small">（自己ベスト ${fmt(bestMax)}kg）</span></div>
+  <button type="button" class="secondary gym-mini-btn" onclick="applyPreviousExerciseRecord()">前回値を反映</button>
+ `;
+}
+
+function applyPreviousExerciseRecord(){
+ const exVal=(document.getElementById('exercise')?.value||'').trim();
+ if(!exVal)return;
+ const prevList=db.trainings
+  .filter(t=>t.exercise&&t.exercise.trim().toLowerCase()===exVal.toLowerCase())
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!prevList.length)return;
+ const latest=prevList[0];
+ if(latest.part){
+  const partSel=document.getElementById('bodyPart');
+  if(partSel)partSel.value=latest.part;
+ }
+ const st=getTrainingStats(latest);
+ gymDraftSets=st.list.map(s=>({kg:Number(s.kg)||0,reps:Number(s.reps)||10}));
+ renderGymSetRows();
+}
+
+function updateTrainingDayStats(dateStr){
+ const el=document.getElementById('trainingDayStats');
+ if(!el)return;
+ const dayRecs=db.trainings.filter(t=>t.date===dateStr);
+ let totalSets=0,totalVol=0;
+ dayRecs.forEach(t=>{
+  const st=getTrainingStats(t);
+  totalSets+=st.setsCount;
+  totalVol+=st.totalVol;
+ });
+ el.textContent=`${dateStr}：${totalSets}セット / 総負荷 ${fmt(totalVol)}kg`;
+}
+
+function addTraining(){
+ const date=document.getElementById('trainingDate').value;
+ const part=document.getElementById('bodyPart').value;
+ const exercise=document.getElementById('exercise').value.trim();
+ const memo=document.getElementById('trainingMemo').value;
+ if(!date||!exercise)return alert('トレーニング日と種目を入力してください');
+ const cleanedSets=gymDraftSets
+  .map(s=>({kg:Number(s.kg)||0,reps:Number(s.reps)}))
+  .filter(s=>s.reps>0);
+ if(!cleanedSets.length)return alert('1セット以上の回数（1回以上）を入力してください');
+ const maxKg=cleanedSets.reduce((m,s)=>Math.max(m,s.kg),0);
+ const avgReps=Math.max(1,Math.round(cleanedSets.reduce((a,s)=>a+s.reps,0)/cleanedSets.length));
+ db.trainings.push({
+  id:crypto.randomUUID(),
+  date,
+  part,
+  exercise,
+  kg:maxKg,
+  reps:avgReps,
+  sets:cleanedSets.length,
+  setDetails:cleanedSets,
+  memo
+ });
+ saveDB();
+ document.getElementById('exercise').value='';
+ document.getElementById('trainingMemo').value='';
+ gymDraftSets=cleanedSets.map(s=>({...s}));
+ renderGymSetRows();
+ renderAll();
+ alert('ジム記録を保存しました');
+}
 
 function saveHomeWeight(){
  const date=document.getElementById('homeWeightDate').value;
@@ -1383,13 +1640,14 @@ function saveEditedDailyWeight(){
 function openEditTrainingModal(id){
  const t=db.trainings.find(x=>x.id===id);
  if(!t)return;
+ const st=getTrainingStats(t);
  document.getElementById('editTrainingId').value=t.id;
  document.getElementById('editTrainingDate').value=t.date||'';
  document.getElementById('editTrainingPart').value=t.part||'胸';
  document.getElementById('editTrainingExercise').value=t.exercise||'';
- document.getElementById('editTrainingKg').value=fmt(t.kg);
- document.getElementById('editTrainingReps').value=t.reps||'';
- document.getElementById('editTrainingSets').value=t.sets||'';
+ document.getElementById('editTrainingKg').value=fmt(st.maxKg);
+ document.getElementById('editTrainingReps').value=t.reps||st.list[0]?.reps||10;
+ document.getElementById('editTrainingSets').value=st.setsCount;
  document.getElementById('editTrainingMemo').value=t.memo||'';
  document.getElementById('editTrainingModal').classList.remove('hidden');
 }
@@ -1412,6 +1670,9 @@ function saveEditedTraining(){
  t.kg=kg;
  t.reps=reps;
  t.sets=sets;
+ if(Array.isArray(t.setDetails)&&t.setDetails.length){
+  t.setDetails=Array.from({length:sets},(_,i)=>t.setDetails[i]?{...t.setDetails[i],kg:i===0?kg:(t.setDetails[i].kg??kg),reps:t.setDetails[i].reps||reps}:{kg,reps});
+ }
  t.memo=document.getElementById('editTrainingMemo').value;
  saveDB();
  closeEditTrainingModal();
@@ -2063,11 +2324,37 @@ function renderAll(){
  if(dwHistEl){
   dwHistEl.innerHTML=dwSorted.length?dwSorted.map(x=>`<div class="item row"><div><b>${esc(x.date)}</b>　<span>${fmt(x.w)} kg</span></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="openEditDailyWeightModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="delItem('dailyWeights','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty" style="padding:10px">日々の体重記録はまだありません</div>';
  }
- document.getElementById('todaySets').textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+x.sets,0);
+ document.getElementById('todaySets').textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+getTrainingStats(x).setsCount,0);
  document.getElementById('todayMealCount').textContent=meals.length;
  renderTodayMealHistory(meals);
- let ts=[...db.trainings].sort((a,b)=>b.date.localeCompare(a.date));
- document.getElementById('trainingHistory').innerHTML=ts.length?ts.map(x=>`<div class="item row"><div style="min-width:0"><b>${esc(x.exercise)}</b><div class="small">${x.date}・${esc(x.part)}・${fmt(x.kg)}kg × ${x.reps}回 × ${x.sets}セット ${esc(x.memo||'')}</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditTrainingModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('trainings','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">筋トレ記録はまだありません</div>';
+ const filterPart=document.getElementById('trainingFilterPart')?.value||'all';
+ let ts=[...db.trainings]
+  .filter(x=>filterPart==='all'||x.part===filterPart)
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ updateTrainingDayStats(document.getElementById('trainingDate')?.value||today());
+ renderExerciseQuickChips();
+ document.getElementById('trainingHistory').innerHTML=ts.length?ts.map(x=>{
+  const st=getTrainingStats(x);
+  const pillsHtml=st.list.map((s,i)=>`<span class="gym-set-pill">${i+1}S: ${fmt(s.kg)}kg × ${s.reps}回</span>`).join('');
+  return `<div class="gym-hist-card">
+   <div class="gym-hist-top">
+    <div style="min-width:0">
+     <b>${esc(x.exercise)}</b> <span class="small">・${esc(x.date)}・${esc(x.part)}</span>
+     <div class="gym-hist-badges">
+      <span class="gym-tag gym-tag-max">最大 ${fmt(st.maxKg)}kg</span>
+      <span class="gym-tag gym-tag-vol">総負荷 ${fmt(st.totalVol)}kg</span>
+      <span class="gym-tag">${st.setsCount}セット</span>
+     </div>
+    </div>
+    <div style="display:flex;gap:5px;flex-shrink:0">
+     <button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditTrainingModal('${x.id}')">修正</button>
+     <button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('trainings','${x.id}')">削除</button>
+    </div>
+   </div>
+   <div class="gym-set-pills">${pillsHtml}</div>
+   ${x.memo?`<div class="small" style="margin-top:6px">${esc(x.memo)}</div>`:''}
+  </div>`;
+ }).join(''):'<div class="empty">筋トレ記録はまだありません</div>';
 
  let ms=[...db.measurements].sort((a,b)=>b.date.localeCompare(a.date));
  let compMs=ms.filter(isBodyCompRecord);
@@ -2264,7 +2551,7 @@ function clearData(){if(confirm('本当にすべての記録を削除します�
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('weightChart')?.addEventListener('click',selectChartPoint);
 window.addEventListener('resize',()=>drawNutritionRadar(todayNutritionTotals));
-renderFoodSearch();renderAll();setChartRange(90);
+renderGymSetRows();renderFoodSearch();renderAll();setChartRange(90);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 <script src="./weightfit-import.js"></script>
