@@ -119,7 +119,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
    </div>
    <div>
     <label>体重（kg）</label>
-    <input id="homeWeightInput" type="number" step=".1" min="0" placeholder="65.6">
+    <input id="homeWeightInput" type="number" step=".1" min="0" placeholder="任意">
    </div>
    <button onclick="saveHomeWeight()">保存</button>
   </div>
@@ -263,7 +263,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  <h2>体組成を記録</h2>
  <div class="card">
   <label>測定日</label><input id="measureDate" type="date">
-  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="65.6"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>BMI</label><input id="measureBmi" type="number" step=".1" placeholder="任意"></div><div><label>InBody点数</label><input id="inbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div></div>
+  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>BMI</label><input id="measureBmi" type="number" step=".1" placeholder="任意"></div><div><label>InBody点数</label><input id="inbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div></div>
   <button style="width:100%" onclick="addMeasurement()">測定値を保存</button>
  </div>
 
@@ -1653,11 +1653,37 @@ function drawCompTrendChart(points,metricMeta){
   ctx.fillText(v.toFixed(1),left-6,y);
  }
 
- const firstT=dateValue(points[0].date);
- const lastT=dateValue(points[points.length-1].date);
- const spanT=Math.max(1,lastT-firstT);
- const xOf=pt=>points.length===1?(left+right)/2:left+((dateValue(pt.date)-firstT)/spanT)*plotW;
+ const n=points.length;
+ const xOfIdx=i=>n===1?(left+right)/2:left+(i/(n-1))*plotW;
  const yOf=pt=>top+((maxV-pt.val)/(maxV-minV))*plotH;
+
+ // 測定日ごとの縦グリッド線と横軸ラベル（回数が増えるごとにプロットと目盛りが増加）
+ const fmtShort=dStr=>{
+  const d=new Date(dateValue(dStr));
+  return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
+ };
+ const maxLabels=Math.max(2,Math.floor(plotW/38));
+ const labelStep=n<=maxLabels?1:Math.ceil((n-1)/(maxLabels-1));
+
+ points.forEach((pt,i)=>{
+  const px=xOfIdx(i);
+  ctx.strokeStyle='#eef3f6';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(px,top);
+  ctx.lineTo(px,bottom);
+  ctx.stroke();
+
+  const isEdge=(i===0||i===n-1);
+  const isStep=(i%labelStep===0)&&(n-1-i>=Math.ceil(labelStep*0.6)||i===n-1);
+  if(isEdge||isStep){
+   ctx.fillStyle='#687782';
+   ctx.font='10px sans-serif';
+   ctx.textAlign=n===1?'center':(i===0?'left':(i===n-1?'right':'center'));
+   ctx.textBaseline='top';
+   ctx.fillText(fmtShort(pt.date),px,bottom+6);
+  }
+ });
 
  ctx.strokeStyle=metricMeta.color;
  ctx.lineWidth=2.5;
@@ -1665,30 +1691,18 @@ function drawCompTrendChart(points,metricMeta){
  ctx.lineCap='round';
  ctx.beginPath();
  points.forEach((pt,i)=>{
-  const px=xOf(pt),py=yOf(pt);
+  const px=xOfIdx(i),py=yOf(pt);
   if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
  });
  ctx.stroke();
 
- points.forEach(pt=>{
-  const px=xOf(pt),py=yOf(pt);
+ points.forEach((pt,i)=>{
+  const px=xOfIdx(i),py=yOf(pt);
   ctx.fillStyle=metricMeta.color;
   ctx.beginPath();
   ctx.arc(px,py,3.5,0,Math.PI*2);
   ctx.fill();
  });
-
- const fmtShort=dStr=>{
-  const d=new Date(dateValue(dStr));
-  return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
- };
- ctx.fillStyle='#687782';
- ctx.textAlign='center';
- ctx.textBaseline='top';
- const midIdx=Math.floor((points.length-1)/2);
- ctx.fillText(fmtShort(points[0].date),left,bottom+6);
- if(points.length>2)ctx.fillText(fmtShort(points[midIdx].date),(left+right)/2,bottom+6);
- ctx.fillText(fmtShort(points[points.length-1].date),right,bottom+6);
 }
 
 function renderBodyCompositionChanges(sortedMs){
