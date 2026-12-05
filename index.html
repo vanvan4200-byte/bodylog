@@ -263,7 +263,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  <h2>体組成を記録</h2>
  <div class="card">
   <label>測定日</label><input id="measureDate" type="date">
-  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="65.6"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>ウエスト（cm）</label><input id="waist" type="number" step=".1" placeholder="任意"></div></div>
+  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="65.6"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>BMI</label><input id="measureBmi" type="number" step=".1" placeholder="任意"></div><div><label>InBody点数</label><input id="inbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div></div>
   <button style="width:100%" onclick="addMeasurement()">測定値を保存</button>
  </div>
 
@@ -1224,7 +1224,7 @@ function saveHomeWeight(){
  alert('体重を保存しました');
 }
 
-function addMeasurement(){let date=document.getElementById('measureDate').value,w=document.getElementById('measureWeight').value;if(!date||w==='')return alert('測定日と体重を入力してください');db.measurements.push({id:crypto.randomUUID(),date,w:Number(w),fatMass:val('bodyFatMass'),fat:val('bodyFat'),muscle:val('muscleMass'),waist:val('waist')});saveDB();['measureWeight','bodyFatMass','bodyFat','muscleMass','waist'].forEach(id=>document.getElementById(id).value='');renderAll();alert('測定値を保存しました')}
+function addMeasurement(){let date=document.getElementById('measureDate').value,w=document.getElementById('measureWeight').value;if(!date||w==='')return alert('測定日と体重を入力してください');db.measurements.push({id:crypto.randomUUID(),date,w:Number(w),fatMass:val('bodyFatMass'),fat:val('bodyFat'),muscle:val('muscleMass'),bmi:val('measureBmi'),inbodyScore:val('inbodyScore')});saveDB();['measureWeight','bodyFatMass','bodyFat','muscleMass','measureBmi','inbodyScore'].forEach(id=>document.getElementById(id).value='');renderAll();alert('測定値を保存しました')}
 function val(id){let v=document.getElementById(id).value;return v===''?null:Number(v)}
 function saveGoals(){
  const optionalNumber=id=>{const v=document.getElementById(id).value;return v===''?null:Number(v)};
@@ -1813,7 +1813,7 @@ function renderAll(){
    const m=ym.match(/^(\d{4})-(\d{2})$/);
    const label=m?`${m[1]}年${Number(m[2])}月`:ym;
    const itemsHtml=groups[ym].map(x=>`<details class="measurement-detail item"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.date)}　${x.w!=null?fmt(x.w)+'kg':'体重未記録'}</b></span><span class="small">詳細を見る　▾</span></summary><div style="padding:10px 4px 2px"><div class="small">体重：${x.w!=null?fmt(x.w)+'kg':'未記録'}</div><div class="small">体脂肪率：${x.fat==null?'未記録':fmt(x.fat)+'%'}</div>
-<div class="small">体脂肪量：${getBodyFatMass(x)==null?'未記録':fmt(getBodyFatMass(x))+'kg'+(x.fatMass==null&&x.fat!=null?'（率から算出）':'')}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">ウエスト：${x.waist==null?'未記録':fmt(x.waist)+'cm'}</div><button class="danger" style="margin-top:8px" onclick="delItem('measurements','${x.id}')">この記録を削除</button></div></details>`).join('');
+<div class="small">体脂肪量：${getBodyFatMass(x)==null?'未記録':fmt(getBodyFatMass(x))+'kg'+(x.fatMass==null&&x.fat!=null?'（率から算出）':'')}</div><div class="small">筋肉量：${x.muscle==null?'未記録':fmt(x.muscle)+'kg'}</div><div class="small">BMI：${x.bmi==null?'未記録':fmt(x.bmi)}</div><div class="small">InBody点数：${x.inbodyScore==null?'未記録':fmt(x.inbodyScore)+'点'}</div><button class="danger" style="margin-top:8px" onclick="delItem('measurements','${x.id}')">この記録を削除</button></div></details>`).join('');
    return `<details class="month-group"${idx===0?' open':''}><summary class="month-summary"><span>${esc(label)} <span class="small" style="font-weight:normal">（${groups[ym].length}件）</span></span><span class="small">開閉 ▾</span></summary><div class="month-items">${itemsHtml}</div></details>`;
   }).join('');
  }else{
