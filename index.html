@@ -114,10 +114,10 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .gym-set-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .gym-set-pill{font-size:11px;background:#f4f7f8;border:1px solid #e2e8ec;color:var(--ink);padding:3px 8px;border-radius:8px;font-weight:600}
 .gym-set-pill.done{background:#e6f6ef;border-color:#9ed4bf;color:#18664d}
-.gym-ex-visual{display:flex;align-items:center;gap:10px;background:#f4f8f9;border:1px solid #e1eaee;border-radius:10px;padding:7px 9px;margin-bottom:8px}
-.gym-motion-svg{width:64px;height:64px;flex-shrink:0;background:#fff;border:1px solid #dce5e9;border-radius:8px}
+.gym-ex-visual{display:flex;flex-direction:column;gap:6px;background:#f4f8f9;border:1px solid #e1eaee;border-radius:10px;padding:8px 9px;margin-bottom:8px}
+.gym-motion-svg{width:100%;max-width:250px;height:88px;margin:0 auto;display:block;background:#fff;border:1px solid #dce5e9;border-radius:8px}
 .gym-ex-guide{font-size:11.5px;color:#3b4d59;line-height:1.45}
-.gym-ex-guide b{display:block;font-size:11px;color:var(--navy);margin-bottom:2px}
+.gym-ex-guide b{display:inline-block;font-size:11px;color:var(--navy);margin-right:4px}
 </style>
 </head>
 <body>
@@ -1546,133 +1546,272 @@ function backToTrainingMenus(){
 }
 
 const MOTION_SVGS={
- // 1. ベンチプレス系（仰向け＋上下軌道）
- bench:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="15" y1="75" x2="85" y2="75" stroke="#8fa0ab" stroke-width="4" stroke-linecap="round"/>
-  <line x1="25" y1="75" x2="25" y2="88" stroke="#8fa0ab" stroke-width="3"/>
-  <line x1="75" y1="75" x2="75" y2="88" stroke="#8fa0ab" stroke-width="3"/>
-  <circle cx="24" cy="64" r="7" fill="#536b7b"/>
-  <line x1="33" y1="68" x2="68" y2="68" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="68,68 80,68 80,86" fill="none" stroke="#536b7b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="44" y1="66" x2="44" y2="34" stroke="#183247" stroke-width="5" stroke-linecap="round"/>
-  <rect x="36" y="29" width="16" height="6" rx="2" fill="#239875"/>
-  <line x1="62" y1="56" x2="62" y2="28" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="57,34 62,27 67,34" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="57,50 62,57 67,50" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 1. ベンチプレス系（左：ボトムで胸横に下ろす → 右：トップで真上へ押し上げる）
+ bench:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（下ろす）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（押し上げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="14" y1="74" x2="86" y2="74" stroke="#9aa8b2" stroke-width="4" stroke-linecap="round"/>
+  <line x1="24" y1="74" x2="24" y2="86" stroke="#9aa8b2" stroke-width="3"/>
+  <line x1="76" y1="74" x2="76" y2="86" stroke="#9aa8b2" stroke-width="3"/>
+  <circle cx="24" cy="64" r="6" fill="#536b7b"/>
+  <line x1="32" y1="67" x2="66" y2="67" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="66,67 78,67 78,84" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="42,66 34,58 43,51" fill="none" stroke="#183247" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="46" width="14" height="5" rx="2" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="52" x2="120" y2="52" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,48 121,52 115,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <line x1="134" y1="74" x2="206" y2="74" stroke="#9aa8b2" stroke-width="4" stroke-linecap="round"/>
+  <line x1="144" y1="74" x2="144" y2="86" stroke="#9aa8b2" stroke-width="3"/>
+  <line x1="196" y1="74" x2="196" y2="86" stroke="#9aa8b2" stroke-width="3"/>
+  <circle cx="144" cy="64" r="6" fill="#536b7b"/>
+  <line x1="152" y1="67" x2="186" y2="67" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="186,67 198,67 198,84" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="163" y1="65" x2="163" y2="33" stroke="#183247" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="155" y="28" width="16" height="5.5" rx="2" fill="#239875"/>
+  <line x1="181" y1="53" x2="181" y2="31" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="177,36 181,30 185,36" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 2. 腕立て伏せ系（うつ伏せプランク姿勢＋上下軌道）
- pushup:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="12" y1="84" x2="88" y2="84" stroke="#b0bec5" stroke-width="2"/>
-  <circle cx="76" cy="48" r="6.5" fill="#536b7b"/>
-  <line x1="69" y1="53" x2="22" y2="80" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="66" y1="56" x2="66" y2="82" stroke="#183247" stroke-width="5" stroke-linecap="round"/>
-  <line x1="82" y1="58" x2="82" y2="78" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="77,64 82,57 87,64" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="77,72 82,79 87,72" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 2. 腕立て伏せ系（左：胸を床スレスレまで下げる → 右：肘を伸ばして押し上げる）
+ pushup:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（下ろす）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（押し上げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START（低い位置） -->
+  <line x1="12" y1="82" x2="88" y2="82" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="77" cy="63" r="5.5" fill="#536b7b"/>
+  <line x1="70" y1="67" x2="20" y2="79" stroke="#536b7b" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="66,69 57,74 66,80" fill="none" stroke="#183247" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="54" x2="120" y2="54" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,50 121,54 115,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP（高い位置） -->
+  <line x1="132" y1="82" x2="208" y2="82" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="196" cy="44" r="5.5" fill="#536b7b"/>
+  <line x1="189" y1="49" x2="140" y2="79" stroke="#536b7b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="186" y1="52" x2="186" y2="80" stroke="#183247" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="203" y1="68" x2="203" y2="48" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="199,53 203,47 207,53" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 3. ラットプルダウン系（座位＋上から胸へ引き下げる軌道）
- pulldown:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="25" y1="16" x2="75" y2="16" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
-  <line x1="50" y1="10" x2="50" y2="16" stroke="#8fa0ab" stroke-width="2.5"/>
-  <circle cx="50" cy="36" r="6.5" fill="#536b7b"/>
-  <line x1="50" y1="44" x2="50" y2="66" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="50,66 68,66 68,86" fill="none" stroke="#536b7b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="46,48 32,32 36,18" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="54,48 68,32 64,18" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="22" y1="22" x2="22" y2="44" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="17,38 22,45 27,38" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 3. ラットプルダウン系（左：腕を伸ばしてバーを持つ → 右：鎖骨へ引き下げる）
+ pulldown:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（伸ばす）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（引き下げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="50" y1="17" x2="50" y2="23" stroke="#8fa0ab" stroke-width="2"/>
+  <line x1="26" y1="23" x2="74" y2="23" stroke="#239875" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="50" cy="43" r="5.5" fill="#536b7b"/>
+  <line x1="50" y1="50" x2="50" y2="69" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="50,69 66,69 66,85" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="45" y1="52" x2="33" y2="24" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <line x1="55" y1="52" x2="67" y2="24" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="52" x2="120" y2="52" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,48 121,52 115,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <line x1="170" y1="17" x2="170" y2="48" stroke="#8fa0ab" stroke-width="2"/>
+  <circle cx="170" cy="41" r="5.5" fill="#536b7b"/>
+  <line x1="170" y1="48" x2="170" y2="69" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="170,69 186,69 186,85" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="146" y1="48" x2="194" y2="48" stroke="#239875" stroke-width="3.5" stroke-linecap="round"/>
+  <polyline points="165,51 151,61 152,48" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="175,51 189,61 188,48" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="138" y1="26" x2="138" y2="46" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="134,41 138,47 142,41" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 4. ロウイング系（前傾姿勢＋下から腰へ引く軌道）
- row:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="15" y1="88" x2="85" y2="88" stroke="#b0bec5" stroke-width="2"/>
-  <circle cx="66" cy="36" r="7" fill="#536b7b"/>
-  <line x1="59" y1="41" x2="34" y2="54" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="34,54 38,70 34,86" fill="none" stroke="#536b7b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="54,44 46,35 52,55" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="45" y="54" width="14" height="5" rx="2" fill="#239875"/>
-  <line x1="72" y1="68" x2="72" y2="47" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="67,53 72,46 77,53" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 4. ロウイング系（左：前傾して腕を下に伸ばす → 右：肘を腰へ引き上げる）
+ row:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（下ろす）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（引き上げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="14" y1="84" x2="86" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="68" cy="36" r="6" fill="#536b7b"/>
+  <line x1="61" y1="41" x2="34" y2="54" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="34,54 38,69 34,83" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="56" y1="44" x2="56" y2="72" stroke="#183247" stroke-width="4.2" stroke-linecap="round"/>
+  <rect x="49" y="71" width="14" height="5" rx="2" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="54" x2="120" y2="54" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,50 121,54 115,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <line x1="134" y1="84" x2="206" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="188" cy="36" r="6" fill="#536b7b"/>
+  <line x1="181" y1="41" x2="154" y2="54" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="154,54 158,69 154,83" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="176,44 166,35 173,54" fill="none" stroke="#183247" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="166" y="53" width="14" height="5" rx="2" fill="#239875"/>
+  <line x1="196" y1="71" x2="196" y2="51" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="192,56 196,50 200,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 5. ショルダープレス系（直立/座位＋頭上へ押し上げる軌道）
- shoulderPress:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <circle cx="50" cy="36" r="6.5" fill="#536b7b"/>
-  <line x1="50" y1="45" x2="50" y2="70" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <line x1="46" y1="70" x2="46" y2="90" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
-  <line x1="54" y1="70" x2="54" y2="90" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
-  <polyline points="45,48 34,36 34,20" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="55,48 66,36 66,20" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="28" y="16" width="12" height="5" rx="2" fill="#239875"/>
-  <rect x="60" y="16" width="12" height="5" rx="2" fill="#239875"/>
-  <line x1="80" y1="42" x2="80" y2="18" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="75,24 80,17 85,24" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 5. ショルダープレス系（左：肩・耳の横に構える → 右：頭上へ押し上げる）
+ shoulderPress:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（構える）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（押し上げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <circle cx="50" cy="38" r="6" fill="#536b7b"/>
+  <line x1="50" y1="46" x2="50" y2="68" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="46" y1="68" x2="46" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="54" y1="68" x2="54" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <polyline points="45,49 32,53 32,39" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="55,49 68,53 68,39" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="35" width="12" height="4.5" rx="2" fill="#239875"/>
+  <rect x="62" y="35" width="12" height="4.5" rx="2" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="52" x2="120" y2="52" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,48 121,52 115,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <circle cx="170" cy="38" r="6" fill="#536b7b"/>
+  <line x1="170" y1="46" x2="170" y2="68" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="166" y1="68" x2="166" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="174" y1="68" x2="174" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <polyline points="165,49 156,37 156,22" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="175,49 184,37 184,22" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="150" y="18" width="12" height="4.5" rx="2" fill="#239875"/>
+  <rect x="178" y="18" width="12" height="4.5" rx="2" fill="#239875"/>
+  <line x1="200" y1="40" x2="200" y2="20" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="196,25 200,19 204,25" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 6. サイドレイズ系（立位正面＋真横へ円弧状に上げる軌道）
- lateralRaise:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <circle cx="50" cy="24" r="6.5" fill="#536b7b"/>
-  <line x1="50" y1="33" x2="50" y2="62" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <line x1="46" y1="62" x2="46" y2="88" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
-  <line x1="54" y1="62" x2="54" y2="88" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
-  <line x1="45" y1="37" x2="22" y2="37" stroke="#183247" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="55" y1="37" x2="78" y2="37" stroke="#183247" stroke-width="4.5" stroke-linecap="round"/>
-  <circle cx="20" cy="37" r="3.5" fill="#239875"/>
-  <circle cx="80" cy="37" r="3.5" fill="#239875"/>
-  <path d="M 28,58 A 20,20 0 0,1 22,42" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="18,46 22,41 26,46" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 72,58 A 20,20 0 0,0 78,42" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="74,46 78,41 82,46" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 6. サイドレイズ系（左：体の横に下げる → 右：肩の高さまで真横に上げる）
+ lateralRaise:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（下げる）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（真横へ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <circle cx="50" cy="27" r="6" fill="#536b7b"/>
+  <line x1="50" y1="35" x2="50" y2="62" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="46" y1="62" x2="46" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="54" y1="62" x2="54" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="44" y1="39" x2="39" y2="60" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <line x1="56" y1="39" x2="61" y2="60" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="38" cy="62" r="3.2" fill="#239875"/>
+  <circle cx="62" cy="62" r="3.2" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="52" x2="120" y2="52" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,48 121,52 115,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <circle cx="170" cy="27" r="6" fill="#536b7b"/>
+  <line x1="170" y1="35" x2="170" y2="62" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="166" y1="62" x2="166" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="174" y1="62" x2="174" y2="86" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="165" y1="39" x2="142" y2="39" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <line x1="175" y1="39" x2="198" y2="39" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="140" cy="39" r="3.2" fill="#239875"/>
+  <circle cx="200" cy="39" r="3.2" fill="#239875"/>
+  <path d="M 192,58 A 18,18 0 0,0 198,44" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="194,48 198,43 202,48" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 7. アームカール系（直立＋肘固定で巻き上げる円弧軌道）
- curl:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <circle cx="44" cy="20" r="7" fill="#536b7b"/>
-  <line x1="44" y1="29" x2="44" y2="58" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <line x1="44" y1="58" x2="44" y2="86" stroke="#536b7b" stroke-width="6" stroke-linecap="round"/>
-  <polyline points="44,33 44,52 60,40" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="62" cy="38" r="4" fill="#239875"/>
-  <path d="M 62,62 A 20,20 0 0,0 67,43" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="62,46 67,42 70,48" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 7. アームカール系（左：腕を下に伸ばす → 右：肘を固定して肩へ巻き上げる）
+ curl:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（下ろす）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（巻き上げ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <circle cx="46" cy="24" r="6" fill="#536b7b"/>
+  <line x1="46" y1="32" x2="46" y2="59" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="46" y1="59" x2="46" y2="85" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="48" y1="36" x2="50" y2="63" stroke="#183247" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="50" cy="65" r="3.5" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="52" x2="120" y2="52" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,48 121,52 115,56" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <circle cx="164" cy="24" r="6" fill="#536b7b"/>
+  <line x1="164" y1="32" x2="164" y2="59" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="164" y1="59" x2="164" y2="85" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
+  <polyline points="165,36 165,53 180,41" fill="none" stroke="#183247" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182" cy="39" r="3.5" fill="#239875"/>
+  <path d="M 181,61 A 18,18 0 0,0 186,44" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="182,47 186,43 189,48" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 8. スクワット・レッグプレス系（しゃがむ姿勢＋上下軌道）
- squat:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="15" y1="88" x2="85" y2="88" stroke="#b0bec5" stroke-width="2"/>
-  <circle cx="46" cy="28" r="7" fill="#536b7b"/>
-  <line x1="45" y1="37" x2="36" y2="58" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="36,58 58,62 52,85" fill="none" stroke="#536b7b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="43,41 56,47 56,42" fill="none" stroke="#183247" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="53" y="36" width="6" height="12" rx="2" fill="#239875"/>
-  <line x1="22" y1="42" x2="22" y2="70" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="17,48 22,41 27,48" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="17,64 22,71 27,64" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 8. スクワット・レッグプレス系（左：立位で構える → 右：太もも平行まで深くしゃがむ）
+ squat:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（立位）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">BOTTOM（しゃがむ）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="14" y1="84" x2="86" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="48" cy="24" r="6" fill="#536b7b"/>
+  <line x1="48" y1="32" x2="48" y2="57" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="48" y1="57" x2="48" y2="83" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round"/>
+  <polyline points="48,37 60,43 60,38" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="57" y="32" width="5.5" height="10" rx="1.5" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="54" x2="120" y2="54" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,50 121,54 115,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- BOTTOM -->
+  <line x1="134" y1="84" x2="206" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="166" cy="36" r="6" fill="#536b7b"/>
+  <line x1="165" y1="44" x2="155" y2="62" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="155,62 177,64 172,83" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="163,48 175,53 175,48" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="172" y="42" width="5.5" height="10" rx="1.5" fill="#239875"/>
+  <line x1="142" y1="42" x2="142" y2="63" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="138,58 142,64 146,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 9. ランジ系（前後に足を開いて腰を落とす軌道）
- lunge:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="12" y1="88" x2="88" y2="88" stroke="#b0bec5" stroke-width="2"/>
-  <circle cx="48" cy="24" r="6.5" fill="#536b7b"/>
-  <line x1="48" y1="33" x2="48" y2="56" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="48,56 68,58 68,85" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="48,56 32,74 20,74" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="48" y1="37" x2="48" y2="54" stroke="#183247" stroke-width="4" stroke-linecap="round"/>
-  <rect x="44" y="53" width="8" height="4" rx="1.5" fill="#239875"/>
-  <line x1="80" y1="44" x2="80" y2="68" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="75,62 80,69 85,62" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 9. ランジ系（左：前後に足を開いて立つ → 右：前膝90度まで真下に腰を落とす）
+ lunge:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（構える）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">BOTTOM（腰を落とす）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="14" y1="84" x2="86" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="50" cy="24" r="6" fill="#536b7b"/>
+  <line x1="50" y1="32" x2="50" y2="54" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="50" y1="54" x2="64" y2="83" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="50" y1="54" x2="36" y2="83" stroke="#536b7b" stroke-width="5" stroke-linecap="round"/>
+  <line x1="50" y1="36" x2="50" y2="52" stroke="#183247" stroke-width="3.8" stroke-linecap="round"/>
+  <rect x="46" y="51" width="8" height="4" rx="1.5" fill="#239875"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="54" x2="120" y2="54" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,50 121,54 115,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- BOTTOM -->
+  <line x1="134" y1="84" x2="206" y2="84" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="168" cy="33" r="6" fill="#536b7b"/>
+  <line x1="168" y1="41" x2="168" y2="61" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="168,61 186,62 186,83" fill="none" stroke="#536b7b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="168,61 153,76 142,76" fill="none" stroke="#536b7b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="168" y1="45" x2="168" y2="60" stroke="#183247" stroke-width="3.8" stroke-linecap="round"/>
+  <rect x="164" y="59" width="8" height="4" rx="1.5" fill="#239875"/>
+  <line x1="197" y1="46" x2="197" y2="67" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="193,62 197,68 201,62" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`,
 
- // 10. クランチ・腹筋系（仰向け膝立て＋上体を丸め起こす軌道）
- crunch:`<svg class="gym-motion-svg" viewBox="0 0 100 100">
-  <line x1="12" y1="84" x2="88" y2="84" stroke="#b0bec5" stroke-width="2"/>
-  <circle cx="34" cy="54" r="6.5" fill="#536b7b"/>
-  <path d="M 38,60 Q 45,76 58,80" fill="none" stroke="#536b7b" stroke-width="7" stroke-linecap="round"/>
-  <polyline points="58,80 72,58 84,82" fill="none" stroke="#536b7b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="38,62 46,52 36,50" fill="none" stroke="#183247" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 22,74 A 22,22 0 0,1 28,54" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round"/>
-  <polyline points="23,58 28,53 32,59" fill="none" stroke="#e05244" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ // 10. クランチ・腹筋系（左：仰向けで膝を立てる → 右：おへそを覗き込むように上体を丸める）
+ crunch:`<svg class="gym-motion-svg" viewBox="0 0 220 96">
+  <text x="50" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687782">START（仰向け）</text>
+  <text x="170" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#239875">TOP（丸め起こす）</text>
+  <line x1="110" y1="18" x2="110" y2="88" stroke="#e3e9ed" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- START -->
+  <line x1="12" y1="82" x2="88" y2="82" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="22" cy="74" r="5.5" fill="#536b7b"/>
+  <line x1="29" y1="77" x2="56" y2="77" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="56,77 70,58 82,80" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="34,76 38,67 27,67" fill="none" stroke="#183247" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 矢印 -->
+  <line x1="98" y1="54" x2="120" y2="54" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="115,50 121,54 115,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- TOP -->
+  <line x1="132" y1="82" x2="208" y2="82" stroke="#b0bec5" stroke-width="2"/>
+  <circle cx="151" cy="52" r="5.5" fill="#536b7b"/>
+  <path d="M 155,58 Q 163,74 176,77" fill="none" stroke="#536b7b" stroke-width="6.5" stroke-linecap="round"/>
+  <polyline points="176,77 190,58 202,80" fill="none" stroke="#536b7b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="156,60 164,50 154,48" fill="none" stroke="#183247" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 139,72 A 20,20 0 0,1 145,53" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="140,57 145,52 149,58" fill="none" stroke="#e05244" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </svg>`
 };
 
