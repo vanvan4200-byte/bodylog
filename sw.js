@@ -1,9 +1,21 @@
-const CACHE = 'bodylog-cache-v55';
+const CACHE = 'bodylog-cache-v56';
 const FILES = [
   './',
   './index.html',
   './manifest.json',
-  './weightfit-import.js'
+  './weightfit-import.js',
+  './images/exercises/dumbbell-arm-curl.jpg',
+  './images/exercises/barbell-squat.jpg',
+  './images/exercises/bench-press.jpg',
+  './images/exercises/dumbbell-hammer-curl.jpg',
+  './images/exercises/wrist-curl.jpg',
+  './images/exercises/crunch.jpg',
+  './images/exercises/lat-pulldown.jpg',
+  './images/exercises/seated-cable-row.jpg',
+  './images/exercises/chest-press.jpg',
+  './images/exercises/incline-chest-press.jpg',
+  './images/exercises/seated-overhead-press.jpg',
+  './images/exercises/leg-press.jpg'
 ];
 
 self.addEventListener('install', event => {
