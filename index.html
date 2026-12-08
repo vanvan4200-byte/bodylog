@@ -691,12 +691,29 @@ document.getElementById('measureDate').value=today();
 document.querySelector('.brand').style.cursor='pointer';
 document.querySelector('.brand').addEventListener('click',()=>showPage('home'));
 
+function getDefaultMealTypeByTime(date=new Date()){
+ const h=date.getHours();
+ if(h>=5&&h<10)return '朝食';
+ if(h>=10&&h<14)return '昼食';
+ if(h>=14&&h<17)return '間食';
+ if(h>=17&&h<23)return '夕食';
+ return '間食';
+}
+
+function applyDefaultMealType(){
+ const sel=document.getElementById('mealType');
+ if(sel)sel.value=getDefaultMealTypeByTime();
+}
+
 function showPage(p){
  document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
  document.getElementById(p).classList.remove('hidden');
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  renderAll();
- if(p==='food')renderFoodCandidates();
+ if(p==='food'){
+  applyDefaultMealType();
+  renderFoodCandidates();
+ }
  window.scrollTo(0,0);
 }
 
@@ -2840,7 +2857,7 @@ function clearData(){if(confirm('本当にすべての記録を削除します�
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('weightChart')?.addEventListener('click',selectChartPoint);
 window.addEventListener('resize',()=>drawNutritionRadar(todayNutritionTotals));
-renderFoodSearch();renderAll();setChartRange(90);
+applyDefaultMealType();renderFoodSearch();renderAll();setChartRange(90);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 <script src="./weightfit-import.js"></script>
