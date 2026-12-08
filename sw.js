@@ -1,4 +1,4 @@
-const CACHE = 'bodylog-cache-v56';
+const CACHE = 'bodylog-cache-v57';
 const FILES = [
   './',
   './index.html',
