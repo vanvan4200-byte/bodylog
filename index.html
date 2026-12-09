@@ -187,10 +187,6 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
    <canvas id="nutritionRadarChart" style="height:270px"></canvas>
   </div>
  </div>
- <div class="statgrid">
-  <div class="card stat"><span class="small">今日の筋トレ</span><strong id="todaySets">0</strong><span class="small">セット</span></div>
-  <div class="card stat"><span class="small">今日の食事件数</span><strong id="todayMealCount">0</strong><span class="small">件</span></div>
- </div>
 
 </section>
 
@@ -2643,8 +2639,8 @@ function renderAll(){
  if(dwHistEl){
   dwHistEl.innerHTML=dwSorted.length?dwSorted.map(x=>`<div class="item row"><div><b>${esc(x.date)}</b>　<span>${fmt(x.w)} kg</span></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="openEditDailyWeightModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="delItem('dailyWeights','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty" style="padding:10px">日々の体重記録はまだありません</div>';
  }
- document.getElementById('todaySets').textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+getTrainingStats(x).setsCount,0);
- document.getElementById('todayMealCount').textContent=meals.length;
+ const todaySetsEl=document.getElementById('todaySets');if(todaySetsEl)todaySetsEl.textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+getTrainingStats(x).setsCount,0);
+ const todayMealCountEl=document.getElementById('todayMealCount');if(todayMealCountEl)todayMealCountEl.textContent=meals.length;
  renderTodayMealHistory(meals);
  renderTrainingMenusLevel1();
  if(activeTrainingMenuId)renderActiveMenuWorkout();
