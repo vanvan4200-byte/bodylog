@@ -241,8 +241,11 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 
  <!-- 4. 食品の手動登録（マイメニュー登録＋JAN紐付け対応） -->
- <div class="card" id="customFoodCard">
-  <h3>マイメニューに新規登録</h3>
+ <div class="card hidden" id="customFoodCard">
+  <div class="row" style="margin-bottom:6px">
+   <h3 style="margin:0">マイメニューに新規登録</h3>
+   <button type="button" class="secondary" style="padding:5px 10px;font-size:12px" onclick="closeCustomFoodForm()">閉じる</button>
+  </div>
   <div class="formgrid">
    <div><label>食品名</label><input id="customName" placeholder="例：サラダチキン"></div>
    <div><label>基準量（g）</label><input id="customBase" type="number" value="100"></div>
@@ -1382,12 +1385,20 @@ function saveCustomFood(){
  renderAll();
  renderFoodCandidates();
  applySelectedFood(created,base);
+ closeCustomFoodForm();
  alert('マイメニューに登録しました');
 }
 
 function focusCustomFoodForm(){
- document.getElementById('customFoodCard')?.scrollIntoView({behavior:'smooth',block:'start'});
+ const card=document.getElementById('customFoodCard');
+ if(!card)return;
+ card.classList.remove('hidden');
+ card.scrollIntoView({behavior:'smooth',block:'start'});
  document.getElementById('customName')?.focus();
+}
+
+function closeCustomFoodForm(){
+ document.getElementById('customFoodCard')?.classList.add('hidden');
 }
 
 async function openBarcodeScanner(){
