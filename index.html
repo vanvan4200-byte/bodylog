@@ -718,6 +718,7 @@ function showPage(p){
 }
 
 function setFoodSourceTab(tab){
+ const prevTab=foodSourceTab;
  foodSourceTab=tab;
  document.getElementById('tabFoodHistory').classList.toggle('active',tab==='history');
  document.getElementById('tabFoodMyMenu').classList.toggle('active',tab==='mymenu');
@@ -736,7 +737,10 @@ function setFoodSourceTab(tab){
  document.getElementById('foodSearchLabel').textContent=labelMap[tab];
  const searchInput=document.getElementById('foodSearch');
  searchInput.placeholder=placeholderMap[tab];
- searchInput.value='';
+ if(prevTab!==tab && tab==='web'){
+  webSearchResults=[];
+  webSearchSource='';
+ }
  document.getElementById('foodWebSearchBtn').classList.toggle('hidden',tab!=='web');
  renderFoodCandidates();
  if(tab==='web')searchInput.focus();
