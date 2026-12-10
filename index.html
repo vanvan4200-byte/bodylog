@@ -85,6 +85,16 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .delta-down{color:#1f7a5c}
 .delta-flat{color:var(--muted)}
 #compTrendChart{width:100%;height:210px;display:block}
+.analysis-level1{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e6edf1;padding:4px;border-radius:12px;margin:10px 0 12px}
+.analysis-l1-btn{border:0;background:transparent;color:var(--muted);padding:9px 8px;border-radius:9px;font-size:14px;font-weight:800}
+.analysis-l1-btn.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #1d354518}
+.analysis-subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#eef3f6;padding:4px;border-radius:10px;margin-bottom:10px}
+.analysis-subtab{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:7px;font-size:11.5px;font-weight:700}
+.analysis-subtab.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px #1d354514}
+.meal-metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.meal-metric-card{background:#f5f8f9;border-radius:10px;padding:8px 9px}
+.meal-metric-card .small{font-size:10.5px}
+.meal-metric-card b{display:block;font-size:15px;margin-top:2px;color:var(--ink)}
 .gym-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .gym-menu-card{background:#f7fafb;border:1.5px solid #dce4e8;border-radius:12px;padding:11px 11px 10px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:84px;color:var(--ink)}
 .gym-menu-card:active{transform:scale(.99)}
@@ -261,12 +271,17 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 
  <div class="meal-hist-head">
-  <h2>今日の食事履歴</h2>
-  <div class="meal-view-toggle" role="tablist" aria-label="今日の食事履歴の表示切替">
-   <button type="button" id="mealViewGroupBtn" class="active" onclick="setMealHistoryView('grouped')">区分別</button>
-   <button type="button" id="mealViewListBtn" onclick="setMealHistoryView('list')">登録順</button>
+  <h2 id="foodHistoryHeading">今日の食事履歴</h2>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+   <input id="foodHistoryDate" type="date" style="width:auto;margin:0;padding:4px 8px;font-size:12px" onchange="onFoodHistoryDateChange()">
+   <button type="button" id="foodHistoryTodayBtn" class="secondary hidden" style="padding:4px 8px;font-size:11px" onclick="resetFoodHistoryDate()">今日</button>
+   <div class="meal-view-toggle" role="tablist" aria-label="食事履歴の表示切替">
+    <button type="button" id="mealViewGroupBtn" class="active" onclick="setMealHistoryView('grouped')">区分別</button>
+    <button type="button" id="mealViewListBtn" onclick="setMealHistoryView('list')">登録順</button>
+   </div>
   </div>
  </div>
+ <div class="card" id="foodDateSummaryCard"></div>
  <div class="card" id="mealHistory"></div>
 </section>
 
@@ -329,42 +344,65 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 
 <!-- 分析タブ -->
 <section id="analysis" class="page hidden">
- <h2>食事カロリーの推移</h2>
- <div class="card">
-  <div class="meal-range-bar" role="tablist" aria-label="食事推移の表示期間">
-   <button type="button" class="meal-range-btn active" data-meal-days="7" onclick="setMealChartRange(7)">直近7日間</button>
-   <button type="button" class="meal-range-btn" data-meal-days="30" onclick="setMealChartRange(30)">直近30日間</button>
-  </div>
-  <div class="row" style="margin-bottom:6px;flex-wrap:wrap">
-   <span class="small" id="mealChartSummary" style="font-weight:700;color:var(--ink)">直近7日間の合計・平均を計算中...</span>
-   <span class="pill">目標 <span id="mealChartGoalLabel">2100</span> kcal</span>
-  </div>
-  <canvas id="mealDailyChart" style="height:220px"></canvas>
+ <!-- 第1階層：食事 / 体組成 切り替え -->
+ <div class="analysis-level1" role="tablist" aria-label="分析カテゴリ">
+  <button type="button" id="analysisTabMeal" class="analysis-l1-btn active" onclick="setAnalysisCategory('meal')">🍽 食事分析</button>
+  <button type="button" id="analysisTabComp" class="analysis-l1-btn" onclick="setAnalysisCategory('comp')">📊 体組成分析</button>
  </div>
 
- <h2>体組成の変化</h2>
- <div class="card">
-  <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
-   <span class="small" id="compPeriodLabel" style="font-weight:700;color:var(--ink)">体組成測定の推移（最新・前回比・初回比）</span>
-  </div>
-  <div id="compChangeSummary"></div>
-  <div class="radar-wrap">
-   <div class="radar-head">
-    <span class="small" id="compChartTitle" style="font-weight:700;color:var(--ink)">体重の推移</span>
-    <span class="small">タップで指標切替</span>
+ <!-- 第2階層（食事分析） -->
+ <div id="analysisMealView">
+  <div class="card">
+   <div class="meal-range-bar" role="tablist" aria-label="食事推移の表示期間">
+    <button type="button" class="meal-range-btn active" data-meal-days="7" onclick="setMealChartRange(7)">直近7日間</button>
+    <button type="button" class="meal-range-btn" data-meal-days="30" onclick="setMealChartRange(30)">直近30日間</button>
    </div>
-   <canvas id="compTrendChart" style="height:210px"></canvas>
+   <div class="analysis-subtabs" role="tablist" aria-label="食事分析の指標">
+    <button type="button" class="analysis-subtab active" data-meal-metric="kcal" onclick="setMealAnalysisMetric('kcal')">カロリー</button>
+    <button type="button" class="analysis-subtab" data-meal-metric="pfc" onclick="setMealAnalysisMetric('pfc')">PFC推移</button>
+    <button type="button" class="analysis-subtab" data-meal-metric="fiberSalt" onclick="setMealAnalysisMetric('fiberSalt')">繊維・塩分</button>
+    <button type="button" class="analysis-subtab" data-meal-metric="byType" onclick="setMealAnalysisMetric('byType')">区分別割合</button>
+   </div>
+
+   <div id="mealPeriodMetricsGrid" class="meal-metric-grid"></div>
+
+   <div class="row" style="margin-bottom:6px;flex-wrap:wrap">
+    <span class="small" id="mealChartSummary" style="font-weight:700;color:var(--ink)">直近7日間の推移</span>
+    <span class="pill" id="mealChartGoalPill">目標 <span id="mealChartGoalLabel">2100</span> kcal</span>
+   </div>
+   <canvas id="mealDailyChart" style="height:220px"></canvas>
   </div>
+
+  <h2>日別の食事集計一覧</h2>
+  <div class="card" id="mealDailyBreakdownList"></div>
  </div>
 
- <h2>体組成を記録</h2>
- <div class="card">
-  <label>測定日</label><input id="measureDate" type="date">
-  <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>BMI</label><input id="measureBmi" type="number" step=".1" placeholder="任意"></div><div><label>InBody点数</label><input id="inbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div></div>
-  <button style="width:100%" onclick="addMeasurement()">測定値を保存</button>
- </div>
+ <!-- 第2階層（体組成分析） -->
+ <div id="analysisCompView" class="hidden">
+  <h2>体組成の変化</h2>
+  <div class="card">
+   <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+    <span class="small" id="compPeriodLabel" style="font-weight:700;color:var(--ink)">体組成測定の推移（最新・前回比・初回比）</span>
+   </div>
+   <div id="compChangeSummary"></div>
+   <div class="radar-wrap">
+    <div class="radar-head">
+     <span class="small" id="compChartTitle" style="font-weight:700;color:var(--ink)">体重の推移</span>
+     <span class="small">タップで指標切替</span>
+    </div>
+    <canvas id="compTrendChart" style="height:210px"></canvas>
+   </div>
+  </div>
 
- <h2>測定履歴</h2><div class="card" id="measurementHistory"></div>
+  <h2>体組成を記録</h2>
+  <div class="card">
+   <label>測定日</label><input id="measureDate" type="date">
+   <div class="formgrid"><div><label>体重（kg）</label><input id="measureWeight" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪量（kg）</label><input id="bodyFatMass" type="number" step=".1" placeholder="任意"></div><div><label>体脂肪率（%）</label><input id="bodyFat" type="number" step=".1" placeholder="任意"></div><div><label>筋肉量（kg）</label><input id="muscleMass" type="number" step=".1" placeholder="任意"></div><div><label>BMI</label><input id="measureBmi" type="number" step=".1" placeholder="任意"></div><div><label>InBody点数</label><input id="inbodyScore" type="number" step=".1" min="0" max="100" placeholder="任意"></div></div>
+   <button style="width:100%" onclick="addMeasurement()">測定値を保存</button>
+  </div>
+
+  <h2>測定履歴</h2><div class="card" id="measurementHistory"></div>
+ </div>
 </section>
 
 <!-- 設定タブ -->
@@ -666,7 +704,6 @@ function normalizeDB(parsed){
   trainingMenus:Array.isArray(parsed.trainingMenus)&&parsed.trainingMenus.length?parsed.trainingMenus:defaultTrainingMenus,
   goals:{...defaults.goals,...(parsed.goals||{})}
  };
- // 旧形式（measurementsに体重のみ記録が混在）から日々の体重データを分離移行
  const compOnly=[];
  const migratedDaily=[...merged.dailyWeights];
  let migrated=false;
@@ -702,6 +739,7 @@ document.getElementById('today').textContent=new Date().toLocaleDateString('ja-J
 document.getElementById('homeWeightDate').value=today();
 document.getElementById('trainingDate').value=today();
 document.getElementById('measureDate').value=today();
+if(document.getElementById('foodHistoryDate'))document.getElementById('foodHistoryDate').value=today();
 
 document.querySelector('.brand').style.cursor='pointer';
 document.querySelector('.brand').addEventListener('click',()=>showPage('home'));
@@ -796,7 +834,6 @@ async function fetchWithTimeout(url,options={},timeoutMs=3500){
  }
 }
 
-// Open Food Facts の product オブジェクトから 100g あたり栄養値を抽出
 function normalizeOffProduct(prod){
  if(!prod)return null;
  const n=prod.nutriments||{};
@@ -856,7 +893,6 @@ function normalizeOffProduct(prod){
  };
 }
 
-// タイトルやスニペットから「商品名」を抜き出す
 function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
  const normTitle=String(rawTitle||'').normalize('NFKC').trim();
  const normSnippet=String(snippet||'').normalize('NFKC').trim();
@@ -894,9 +930,7 @@ function extractProductNameFromTavily(rawTitle,snippet,fallbackQuery){
  return fallbackQuery||'名称未設定の食品';
 }
 
-// テキスト中の栄養素数値を柔軟に抽出（表形式・単位位置違い・mg表記・範囲表記対応）
 function extractNutrientGrams(text,labelPattern,{allowUnitless=false,allowMg=true}={}){
- // 例: "食物繊維 2.3g", "食物繊維: 2.3 g", "食物繊維(g) 2.3", "食物繊維（g）：2.3", "食物繊維 1.2〜1.5g", "塩分 1200mg"
  const reWithUnit=new RegExp(
   `(?:${labelPattern})(?:\\s*[（(]\\s*(g|mg|グラム|ミリグラム)\\s*[)）])?\\s*[:：／/|｜\\-–—=＝\\s]*([0-9]+(?:\\.[0-9]+)?)(?:\\s*[〜~\\-–—]\\s*[0-9]+(?:\\.[0-9]+)?)?\\s*(mg|g|ミリグラム|グラム)?`,
   'i'
@@ -916,13 +950,11 @@ function extractNutrientGrams(text,labelPattern,{allowUnitless=false,allowMg=tru
  return val;
 }
 
-// Tavily (Cloudflare Workers) の検索結果アイテムから商品名と栄養値を抽出
 function normalizeTavilyItem(item,fallbackQuery){
  if(!item)return null;
  const rawTitle=String(item.title||'').trim();
  const snippet=String(item.snippet||item.content||'').trim();
  const rawContent=String(item.raw_content||item.rawContent||'').trim();
- // まずタイトル＋スニペットから優先検索し、見つからない項目は rawContent からも補完
  const primaryText=`${rawTitle} ${snippet}`
   .replace(/[０-９．]/g,ch=>ch==='．'?'.':String.fromCharCode(ch.charCodeAt(0)-0xfee0))
   .replace(/\s+/g,' ');
@@ -1118,10 +1150,8 @@ function rankFoodCandidates(items, rawQuery, limit=8){
   }else{
    const idx=nameNorm.indexOf(normQ);
    if(idx>=0){
-    // 部分一致でも先頭に近いものや短い名称を優先
     score=300-Math.min(idx,100)-Math.min(Math.floor(nameNorm.length/4),60);
    }else{
-    // 全角/半角スペース区切りトークンがすべて含まれるか確認
     const tokens=String(rawQuery||'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
     if(tokens.length>1&&tokens.every(t=>nameNorm.includes(t)||janNorm.includes(t))){
      score=150;
@@ -1140,10 +1170,9 @@ function renderFoodCandidates(){
  const el=document.getElementById('foodResults');
  if(!el)return;
  const rawQ=(document.getElementById('foodSearch')?.value||'').trim();
- const q=rawQ.toLowerCase();
 
  if(foodSourceTab==='web'){
-  if(!q){
+  if(!rawQ){
    el.innerHTML='<div class="empty">商品名を入力して「検索」を押すと、Open Food Facts と Web記事検索（Tavily）から栄養成分を探せます。</div>';
    return;
   }
@@ -1332,9 +1361,10 @@ function addMeal(){
  const g=Number(document.getElementById('foodGrams').value);
  if(!(g>0))return alert('重量を入力してください');
  const ratio=g/100;
+ const targetMealDate=(document.getElementById('foodHistoryDate')?.value)||today();
  db.meals.push({
   id:crypto.randomUUID(),
-  date:today(),
+  date:targetMealDate,
   type:document.getElementById('mealType').value,
   name:selected.name,
   jan:selected.jan||'',
@@ -1511,7 +1541,7 @@ async function lookupJanCode(rawCode){
 }
 
 let activeTrainingMenuId=null;
-let activeWorkoutDraft=[]; // [{exId, part, name, sets:[{kg, reps, done}]}]
+let activeWorkoutDraft=[];
 
 function getTrainingSetsList(t){
  if(Array.isArray(t.setDetails)&&t.setDetails.length){
@@ -2217,14 +2247,13 @@ function drawNutritionRadar(totals){
   {label:'塩分',val:totals.salt,goal:Number(g.salt)||7.5,unit:'g',color:'#c9685b'}
  ];
 
- const maxRatio=1.2; // 外周は120%基準
+ const maxRatio=1.2;
  const cx=cssW/2;
  const cy=cssH/2+2;
  const r=Math.max(54,Math.min(cssW*0.27,cssH*0.33));
  const count=axes.length;
  const angleAt=i=>-Math.PI/2+(Math.PI*2*i)/count;
 
- // グリッド（30%, 60%, 100%, 120%）
  const rings=[0.3,0.6,1.0,1.2];
  rings.forEach(level=>{
   const rr=(level/maxRatio)*r;
@@ -2246,7 +2275,6 @@ function drawNutritionRadar(totals){
   ctx.stroke();
  });
 
- // 放射線
  ctx.strokeStyle='#dce4e8';
  ctx.lineWidth=1;
  for(let i=0;i<count;i++){
@@ -2257,14 +2285,12 @@ function drawNutritionRadar(totals){
   ctx.stroke();
  }
 
- // 100%目盛りテキスト
  ctx.fillStyle='#28765f';
  ctx.font='10px sans-serif';
  ctx.textAlign='left';
  ctx.textBaseline='bottom';
  ctx.fillText('100%',cx+4,cy-(1.0/maxRatio)*r-2);
 
- // データポリゴン
  const pts=axes.map((ax,i)=>{
   const rawRatio=ax.goal>0?ax.val/ax.goal:0;
   const clamped=Math.max(0,Math.min(maxRatio,rawRatio));
@@ -2286,7 +2312,6 @@ function drawNutritionRadar(totals){
  ctx.lineWidth=2.2;
  ctx.stroke();
 
- // 頂点ドット
  pts.forEach((pt,i)=>{
   ctx.beginPath();
   ctx.arc(pt.x,pt.y,3.6,0,Math.PI*2);
@@ -2297,7 +2322,6 @@ function drawNutritionRadar(totals){
   ctx.stroke();
  });
 
- // 各軸ラベル＆実測値/目標値
  axes.forEach((ax,i)=>{
   const a=angleAt(i);
   const cos=Math.cos(a);
@@ -2339,7 +2363,7 @@ function drawNutritionRadar(totals){
  });
 }
 
-let mealHistoryView='grouped'; // 'grouped' | 'list'
+let mealHistoryView='grouped';
 
 function setMealHistoryView(mode){
  mealHistoryView=mode==='list'?'list':'grouped';
@@ -2358,11 +2382,66 @@ function getMealTypeStyle(type){
  }
 }
 
-function renderTodayMealHistory(meals){
+function getSelectedFoodHistoryDate(){
+ const input=document.getElementById('foodHistoryDate');
+ if(input&&input.value)return input.value;
+ return today();
+}
+
+function onFoodHistoryDateChange(){
+ renderAll();
+}
+
+function resetFoodHistoryDate(){
+ const input=document.getElementById('foodHistoryDate');
+ if(input)input.value=today();
+ renderAll();
+}
+
+function jumpToFoodHistoryDate(dateStr){
+ showPage('food');
+ const input=document.getElementById('foodHistoryDate');
+ if(input)input.value=dateStr;
+ renderAll();
+ document.getElementById('foodHistoryHeading')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderTodayMealHistory(){
+ const targetDate=getSelectedFoodHistoryDate();
+ const isToday=targetDate===today();
+ const headingEl=document.getElementById('foodHistoryHeading');
+ if(headingEl)headingEl.textContent=isToday?'今日の食事履歴':`${targetDate} の食事履歴`;
+ document.getElementById('foodHistoryTodayBtn')?.classList.toggle('hidden',isToday);
+
+ const meals=(db.meals||[]).filter(x=>x.date===targetDate);
+ const summaryCard=document.getElementById('foodDateSummaryCard');
+ if(summaryCard){
+  const sum=k=>meals.reduce((a,x)=>a+(Number(x[k])||0),0);
+  const tk=sum('kcal'),tp=sum('p'),tf=sum('f'),tc=sum('c'),tfiber=sum('fiber'),tsalt=sum('salt');
+  const g=db.goals||{};
+  const goalKcal=Number(g.kcal)||2100;
+  const diffKcal=goalKcal-tk;
+  const diffText=diffKcal>=0?`目標まであと ${fmt(diffKcal)} kcal`:`目標より +${fmt(Math.abs(diffKcal))} kcal`;
+  summaryCard.innerHTML=`
+   <div class="row" style="margin-bottom:6px;flex-wrap:wrap">
+    <span class="small" style="font-weight:700;color:var(--ink)">${esc(targetDate)} の集計値（${meals.length}品）</span>
+    <span class="pill">${esc(diffText)}</span>
+   </div>
+   <div class="meal-metric-grid" style="margin-bottom:0">
+    <div class="meal-metric-card"><span class="small">摂取カロリー</span><b>${fmt(tk)} <span class="small">kcal</span></b><span class="small">目標 ${fmt(goalKcal)}</span></div>
+    <div class="meal-metric-card"><span class="small p">タンパク質 (P)</span><b>${fmt(tp)} <span class="small">g</span></b><span class="small">目標 ${fmt(g.p||100)}g</span></div>
+    <div class="meal-metric-card"><span class="small f">脂質 (F)</span><b>${fmt(tf)} <span class="small">g</span></b><span class="small">目標 ${fmt(g.f||60)}g</span></div>
+    <div class="meal-metric-card"><span class="small c">炭水化物 (C)</span><b>${fmt(tc)} <span class="small">g</span></b><span class="small">目標 ${fmt(g.c||260)}g</span></div>
+    <div class="meal-metric-card"><span class="small">食物繊維</span><b>${fmt(tfiber)} <span class="small">g</span></b><span class="small">目標 ${fmt(g.fiber||21)}g</span></div>
+    <div class="meal-metric-card"><span class="small">塩分</span><b>${fmt(tsalt)} <span class="small">g</span></b><span class="small">目標 ${fmt(g.salt||7.5)}g</span></div>
+   </div>
+  `;
+ }
+
  const el=document.getElementById('mealHistory');
  if(!el)return;
  if(!meals.length){
-  el.innerHTML='<div class="empty">今日の記録はありません</div>';
+  el.innerHTML=`<div class="empty">${isToday?'今日の記録はありません':`${esc(targetDate)} の記録はありません`}</div>`;
   return;
  }
  const renderRow=(x,showBadge)=>{
@@ -2401,7 +2480,30 @@ function renderTodayMealHistory(meals){
  el.innerHTML=sections.join('');
 }
 
-let mealChartDays=7; // 7 または 30
+let analysisCategory='meal'; // 'meal' | 'comp'
+let mealAnalysisMetric='kcal'; // 'kcal' | 'pfc' | 'fiberSalt' | 'byType'
+let mealChartDays=7;
+
+function setAnalysisCategory(cat){
+ analysisCategory=cat==='comp'?'comp':'meal';
+ document.getElementById('analysisTabMeal')?.classList.toggle('active',analysisCategory==='meal');
+ document.getElementById('analysisTabComp')?.classList.toggle('active',analysisCategory==='comp');
+ document.getElementById('analysisMealView')?.classList.toggle('hidden',analysisCategory!=='meal');
+ document.getElementById('analysisCompView')?.classList.toggle('hidden',analysisCategory!=='comp');
+ if(analysisCategory==='meal'){
+  drawMealDailyChart();
+ }else{
+  renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
+ }
+}
+
+function setMealAnalysisMetric(metric){
+ mealAnalysisMetric=metric;
+ document.querySelectorAll('.analysis-subtab').forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.mealMetric===metric);
+ });
+ drawMealDailyChart();
+}
 
 function setMealChartRange(days){
  mealChartDays=Number(days)===30?30:7;
@@ -2412,10 +2514,23 @@ function setMealChartRange(days){
 }
 
 function getDailyMealSeries(days=mealChartDays){
- const dailyKcalMap={};
+ const dailyMap={};
  (db.meals||[]).forEach(m=>{
   if(!m||!m.date)return;
-  dailyKcalMap[m.date]=(dailyKcalMap[m.date]||0)+(Number(m.kcal)||0);
+  if(!dailyMap[m.date]){
+   dailyMap[m.date]={kcal:0,p:0,f:0,c:0,fiber:0,salt:0,count:0,byType:{'朝食':0,'昼食':0,'夕食':0,'間食':0}};
+  }
+  const entry=dailyMap[m.date];
+  const kcal=Number(m.kcal)||0;
+  entry.kcal+=kcal;
+  entry.p+=Number(m.p)||0;
+  entry.f+=Number(m.f)||0;
+  entry.c+=Number(m.c)||0;
+  entry.fiber+=Number(m.fiber)||0;
+  entry.salt+=Number(m.salt)||0;
+  entry.count+=1;
+  const t=m.type||'間食';
+  entry.byType[t]=(entry.byType[t]||0)+kcal;
  });
 
  const points=[];
@@ -2426,30 +2541,74 @@ function getDailyMealSeries(days=mealChartDays){
   const mm=String(d.getMonth()+1).padStart(2,'0');
   const dd=String(d.getDate()).padStart(2,'0');
   const dateKey=`${yyyy}-${mm}-${dd}`;
+  const item=dailyMap[dateKey]||{kcal:0,p:0,f:0,c:0,fiber:0,salt:0,count:0,byType:{'朝食':0,'昼食':0,'夕食':0,'間食':0}};
   points.push({
    date:dateKey,
    label:`${d.getMonth()+1}/${d.getDate()}`,
-   kcal:Math.round((dailyKcalMap[dateKey]||0)*10)/10
+   kcal:Math.round(item.kcal*10)/10,
+   p:Math.round(item.p*10)/10,
+   f:Math.round(item.f*10)/10,
+   c:Math.round(item.c*10)/10,
+   fiber:Math.round(item.fiber*10)/10,
+   salt:Math.round(item.salt*10)/10,
+   count:item.count,
+   byType:item.byType
   });
  }
  return points;
 }
 
+function renderMealPeriodMetricsAndList(points){
+ const gridEl=document.getElementById('mealPeriodMetricsGrid');
+ const listEl=document.getElementById('mealDailyBreakdownList');
+ const activeDays=points.filter(p=>p.count>0);
+ const div=Math.max(1,activeDays.length);
+ const sumOf=k=>activeDays.reduce((s,p)=>s+(Number(p[k])||0),0);
+
+ if(gridEl){
+  const avgKcal=sumOf('kcal')/div;
+  const avgP=sumOf('p')/div;
+  const avgF=sumOf('f')/div;
+  const avgC=sumOf('c')/div;
+  const avgFiber=sumOf('fiber')/div;
+  const avgSalt=sumOf('salt')/div;
+  const note=activeDays.length?`記録日${activeDays.length}日平均`:'記録なし';
+  gridEl.innerHTML=`
+   <div class="meal-metric-card"><span class="small">平均カロリー</span><b>${Math.round(avgKcal)} <span class="small">kcal</span></b><span class="small">${note}</span></div>
+   <div class="meal-metric-card"><span class="small p">平均 P</span><b>${fmt(avgP)} <span class="small">g</span></b><span class="small">目標 ${fmt(db.goals?.p||100)}g</span></div>
+   <div class="meal-metric-card"><span class="small f">平均 F</span><b>${fmt(avgF)} <span class="small">g</span></b><span class="small">目標 ${fmt(db.goals?.f||60)}g</span></div>
+   <div class="meal-metric-card"><span class="small c">平均 C</span><b>${fmt(avgC)} <span class="small">g</span></b><span class="small">目標 ${fmt(db.goals?.c||260)}g</span></div>
+   <div class="meal-metric-card"><span class="small">平均食物繊維</span><b>${fmt(avgFiber)} <span class="small">g</span></b><span class="small">目標 ${fmt(db.goals?.fiber||21)}g</span></div>
+   <div class="meal-metric-card"><span class="small">平均塩分</span><b>${fmt(avgSalt)} <span class="small">g</span></b><span class="small">目標 ${fmt(db.goals?.salt||7.5)}g</span></div>
+  `;
+ }
+
+ if(listEl){
+  const desc=[...points].reverse().filter(p=>p.count>0);
+  if(!desc.length){
+   listEl.innerHTML=`<div class="empty">直近${mealChartDays}日間の食事記録はありません</div>`;
+   return;
+  }
+  listEl.innerHTML=desc.map(p=>`
+   <div class="item row">
+    <div style="min-width:0">
+     <div><b>${esc(p.date)}</b> <span class="small">（${p.count}品）</span></div>
+     <div class="small">${fmt(p.kcal)} kcal｜P ${fmt(p.p)}g・F ${fmt(p.f)}g・C ${fmt(p.c)}g</div>
+     <div class="small">食物繊維 ${fmt(p.fiber)}g・塩分 ${fmt(p.salt)}g</div>
+    </div>
+    <button type="button" class="secondary" style="padding:6px 10px;font-size:11.5px;flex-shrink:0" onclick="jumpToFoodHistoryDate('${p.date}')">詳細を見る</button>
+   </div>
+  `).join('');
+ }
+}
+
 function drawMealDailyChart(){
  const cv=document.getElementById('mealDailyChart');
  const summaryEl=document.getElementById('mealChartSummary');
- const goalLabelEl=document.getElementById('mealChartGoalLabel');
- if(!cv)return;
-
- const goalKcal=Number(db.goals?.kcal)||2100;
- if(goalLabelEl)goalLabelEl.textContent=fmt(goalKcal);
-
+ const goalPillEl=document.getElementById('mealChartGoalPill');
  const points=getDailyMealSeries(mealChartDays);
- const totalKcal=points.reduce((sum,p)=>sum+p.kcal,0);
- const avgKcal=points.length?totalKcal/points.length:0;
- if(summaryEl){
-  summaryEl.textContent=`直近${mealChartDays}日間：平均 ${Math.round(avgKcal)} kcal/日（合計 ${Math.round(totalKcal)} kcal）`;
- }
+ renderMealPeriodMetricsAndList(points);
+ if(!cv)return;
 
  const rect=cv.getBoundingClientRect();
  const cssW=Math.max(260,Math.floor(rect.width||cv.clientWidth||320));
@@ -2462,36 +2621,204 @@ function drawMealDailyChart(){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.clearRect(0,0,cssW,cssH);
 
- const maxValInData=points.reduce((m,p)=>Math.max(m,p.kcal),0);
- const rawMax=Math.max(maxValInData,goalKcal*1.15,500);
- const stepUnit=rawMax<=3000?500:1000;
- const maxY=Math.ceil(rawMax/stepUnit)*stepUnit;
+ const g=db.goals||{};
+ const goalKcal=Number(g.kcal)||2100;
+
+ if(mealAnalysisMetric==='byType'){
+  const totals={'朝食':0,'昼食':0,'夕食':0,'間食':0};
+  points.forEach(pt=>{
+   Object.keys(totals).forEach(k=>{totals[k]+=(pt.byType[k]||0);});
+  });
+  const sumAll=Object.values(totals).reduce((a,b)=>a+b,0);
+  if(summaryEl){
+   summaryEl.textContent=`直近${mealChartDays}日間の食事区分別カロリー配分`;
+  }
+  if(goalPillEl){
+   goalPillEl.textContent=`期間合計 ${Math.round(sumAll)} kcal`;
+  }
+  if(sumAll<=0){
+   ctx.fillStyle='#687782';
+   ctx.font='13px sans-serif';
+   ctx.fillText(`直近${mealChartDays}日間の食事データがありません`,24,cssH/2);
+   return;
+  }
+  const items=[
+   {label:'朝食',val:totals['朝食'],color:'#e89b2d'},
+   {label:'昼食',val:totals['昼食'],color:'#239875'},
+   {label:'夕食',val:totals['夕食'],color:'#3a7ec2'},
+   {label:'間食',val:totals['間食'],color:'#8e5bc2'}
+  ];
+  const cx=Math.min(cssW*0.32,115);
+  const cy=cssH/2;
+  const r=Math.min(cx-18,cssH*0.38);
+  let startAngle=-Math.PI/2;
+  items.forEach(it=>{
+   if(it.val<=0)return;
+   const slice=(it.val/sumAll)*Math.PI*2;
+   ctx.beginPath();
+   ctx.moveTo(cx,cy);
+   ctx.arc(cx,cy,r,startAngle,startAngle+slice);
+   ctx.closePath();
+   ctx.fillStyle=it.color;
+   ctx.fill();
+   startAngle+=slice;
+  });
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*0.52,0,Math.PI*2);
+  ctx.fillStyle='#fff';
+  ctx.fill();
+
+  const lx=cx+r+24;
+  items.forEach((it,idx)=>{
+   const ly=cy-42+idx*28;
+   const pct=Math.round((it.val/sumAll)*100);
+   ctx.fillStyle=it.color;
+   ctx.fillRect(lx,ly-6,12,12);
+   ctx.fillStyle='#17232d';
+   ctx.font='bold 12px sans-serif';
+   ctx.textAlign='left';
+   ctx.textBaseline='middle';
+   ctx.fillText(`${it.label}：${pct}%（${Math.round(it.val)}kcal）`,lx+18,ly);
+  });
+  return;
+ }
 
  const left=46,right=cssW-12,top=18,bottom=cssH-28;
  const plotW=Math.max(10,right-left);
  const plotH=Math.max(10,bottom-top);
- const yOf=v=>top+((maxY-v)/maxY)*plotH;
-
- ctx.font='10px sans-serif';
- ctx.textAlign='right';
- ctx.textBaseline='middle';
- ctx.fillStyle='#687782';
- ctx.strokeStyle='#e3e9ed';
- ctx.lineWidth=1;
- const ticks=4;
- for(let i=0;i<=ticks;i++){
-  const v=maxY-(i*maxY)/ticks;
-  const y=yOf(v);
-  ctx.beginPath();
-  ctx.moveTo(left,y);
-  ctx.lineTo(right,y);
-  ctx.stroke();
-  ctx.fillText(String(Math.round(v)),left-6,y);
- }
-
  const n=points.length;
  const slotW=plotW/n;
  const barW=Math.max(4,Math.min(28,slotW*(mealChartDays===7?0.58:0.68)));
+
+ const drawGridAndX=(maxY)=>{
+  const yOf=v=>top+((maxY-v)/maxY)*plotH;
+  ctx.font='10px sans-serif';
+  ctx.textAlign='right';
+  ctx.textBaseline='middle';
+  ctx.fillStyle='#687782';
+  ctx.strokeStyle='#e3e9ed';
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+   const v=maxY-(i*maxY)/4;
+   const y=yOf(v);
+   ctx.beginPath();
+   ctx.moveTo(left,y);
+   ctx.lineTo(right,y);
+   ctx.stroke();
+   ctx.fillText(maxY<=30?v.toFixed(1):String(Math.round(v)),left-6,y);
+  }
+  points.forEach((pt,idx)=>{
+   const showLabel=mealChartDays===7||idx===0||idx===n-1||idx%5===0;
+   if(showLabel){
+    const cx=left+slotW*(idx+0.5);
+    ctx.fillStyle='#687782';
+    ctx.font='10px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='top';
+    ctx.fillText(pt.label,cx,bottom+6);
+   }
+  });
+  return yOf;
+ };
+
+ if(mealAnalysisMetric==='pfc'){
+  const activeDays=points.filter(p=>p.count>0);
+  const div=Math.max(1,activeDays.length);
+  const avgP=activeDays.reduce((s,p)=>s+p.p,0)/div;
+  const avgF=activeDays.reduce((s,p)=>s+p.f,0)/div;
+  const avgC=activeDays.reduce((s,p)=>s+p.c,0)/div;
+  if(summaryEl){
+   summaryEl.textContent=`直近${mealChartDays}日間平均：P ${fmt(avgP)}g / F ${fmt(avgF)}g / C ${fmt(avgC)}g`;
+  }
+  if(goalPillEl){
+   goalPillEl.textContent='緑:P / 橙:F / 青:C（g）';
+  }
+  const maxStack=points.reduce((m,p)=>Math.max(m,p.p+p.f+p.c),0);
+  const goalSum=(Number(g.p)||100)+(Number(g.f)||60)+(Number(g.c)||260);
+  const rawMax=Math.max(maxStack,goalSum*1.1,100);
+  const maxY=Math.ceil(rawMax/50)*50;
+  const yOf=drawGridAndX(maxY);
+
+  points.forEach((pt,idx)=>{
+   const cx=left+slotW*(idx+0.5);
+   const bx=cx-barW/2;
+   let curY=bottom;
+   const segs=[
+    {val:pt.p,color:'#239875'},
+    {val:pt.f,color:'#e2a33b'},
+    {val:pt.c,color:'#4788c7'}
+   ];
+   segs.forEach(seg=>{
+    if(seg.val<=0)return;
+    const h=(seg.val/maxY)*plotH;
+    curY-=h;
+    ctx.fillStyle=seg.color;
+    ctx.fillRect(bx,curY,barW,h);
+   });
+  });
+  return;
+ }
+
+ if(mealAnalysisMetric==='fiberSalt'){
+  const activeDays=points.filter(p=>p.count>0);
+  const div=Math.max(1,activeDays.length);
+  const avgFiber=activeDays.reduce((s,p)=>s+p.fiber,0)/div;
+  const avgSalt=activeDays.reduce((s,p)=>s+p.salt,0)/div;
+  if(summaryEl){
+   summaryEl.textContent=`直近${mealChartDays}日間平均：食物繊維 ${fmt(avgFiber)}g / 塩分 ${fmt(avgSalt)}g`;
+  }
+  if(goalPillEl){
+   goalPillEl.textContent='緑線:食物繊維 / 赤線:塩分（g）';
+  }
+  const maxVal=points.reduce((m,p)=>Math.max(m,p.fiber,p.salt),0);
+  const rawMax=Math.max(maxVal,Number(g.fiber)||21,Number(g.salt)||7.5,10);
+  const maxY=Math.ceil(rawMax/5)*5;
+  const yOf=drawGridAndX(maxY);
+
+  const drawLine=(key,color)=>{
+   ctx.strokeStyle=color;
+   ctx.lineWidth=2.4;
+   ctx.lineJoin='round';
+   ctx.beginPath();
+   points.forEach((pt,idx)=>{
+    const cx=left+slotW*(idx+0.5);
+    const py=yOf(pt[key]);
+    if(idx===0)ctx.moveTo(cx,py);else ctx.lineTo(cx,py);
+   });
+   ctx.stroke();
+   points.forEach((pt,idx)=>{
+    if(pt.count<=0&&pt[key]<=0)return;
+    const cx=left+slotW*(idx+0.5);
+    const py=yOf(pt[key]);
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(cx,py,3.2,0,Math.PI*2);
+    ctx.fill();
+   });
+  };
+  drawLine('fiber','#2f9e66');
+  drawLine('salt','#c9685b');
+  return;
+ }
+
+ // カロリー推移
+ const totalKcal=points.reduce((sum,p)=>sum+p.kcal,0);
+ const activeDays=points.filter(p=>p.count>0);
+ const avgKcal=activeDays.length?totalKcal/activeDays.length:0;
+ if(summaryEl){
+  summaryEl.textContent=activeDays.length
+   ?`直近${mealChartDays}日間：記録日平均 ${Math.round(avgKcal)} kcal（合計 ${Math.round(totalKcal)} kcal）`
+   :`直近${mealChartDays}日間の食事記録はありません`;
+ }
+ if(goalPillEl){
+  goalPillEl.innerHTML=`目標 <span id="mealChartGoalLabel">${fmt(goalKcal)}</span> kcal`;
+ }
+
+ const maxValInData=points.reduce((m,p)=>Math.max(m,p.kcal),0);
+ const rawMax=Math.max(maxValInData,goalKcal*1.15,500);
+ const stepUnit=rawMax<=3000?500:1000;
+ const maxY=Math.ceil(rawMax/stepUnit)*stepUnit;
+ const yOf=drawGridAndX(maxY);
 
  points.forEach((pt,idx)=>{
   const cx=left+slotW*(idx+0.5);
@@ -2510,15 +2837,6 @@ function drawMealDailyChart(){
     ctx.rect(bx,by,barW,bh);
    }
    ctx.fill();
-  }
-
-  const showLabel=mealChartDays===7||idx===0||idx===n-1||idx%5===0;
-  if(showLabel){
-   ctx.fillStyle='#687782';
-   ctx.font='10px sans-serif';
-   ctx.textAlign='center';
-   ctx.textBaseline='top';
-   ctx.fillText(pt.label,cx,bottom+6);
   }
  });
 
@@ -2542,7 +2860,7 @@ function drawMealDailyChart(){
  ctx.restore();
 }
 
-let compMetric='weight'; // 'weight' | 'fatMass' | 'fatPct' | 'muscle' | 'bmi' | 'inbodyScore'
+let compMetric='weight';
 
 function isBodyCompRecord(m){
  if(!m)return false;
@@ -2623,7 +2941,6 @@ function drawCompTrendChart(points,metricMeta){
  const xOfIdx=i=>n===1?(left+right)/2:left+(i/(n-1))*plotW;
  const yOf=pt=>top+((maxV-pt.val)/(maxV-minV))*plotH;
 
- // 測定日ごとの縦グリッド線と横軸ラベル（測定回数が増えるごとにプロットと目盛りが増加）
  const fmtShort=dStr=>{
   const d=new Date(dateValue(dStr));
   return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
@@ -2799,7 +3116,7 @@ function renderAll(){
  }
  const todaySetsEl=document.getElementById('todaySets');if(todaySetsEl)todaySetsEl.textContent=db.trainings.filter(x=>x.date===today()).reduce((a,x)=>a+getTrainingStats(x).setsCount,0);
  const todayMealCountEl=document.getElementById('todayMealCount');if(todayMealCountEl)todayMealCountEl.textContent=meals.length;
- renderTodayMealHistory(meals);
+ renderTodayMealHistory();
  renderTrainingMenusLevel1();
  if(activeTrainingMenuId)renderActiveMenuWorkout();
  const filterPart=document.getElementById('trainingFilterPart')?.value||'all';
