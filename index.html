@@ -234,20 +234,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   <div id="foodResults"></div>
  </div>
 
- <!-- 3. 選択した食品の分量調整・追加 -->
- <div class="card">
-  <h3>選択した食品</h3>
-  <div id="selectedFood" class="empty">「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください</div>
-  <label>商品名（マイメニュー登録・記録時に変更可能）</label>
-  <input id="selectedFoodName" type="text" placeholder="食品を選択すると商品名が表示されます" oninput="onSelectedFoodNameInput()">
-  <label>重量（g）</label>
-  <input id="foodGrams" type="number" min="0" value="100">
-  <div class="small" id="foodPreview">栄養値の目安がここに表示されます</div>
-  <div class="actions" style="margin-top:12px">
-   <button onclick="addMeal()">この内容を食事に追加</button>
-   <button type="button" id="saveSelectedToMenuBtn" class="secondary hidden" onclick="saveSelectedToMyMenu()">マイメニューにも保存</button>
-  </div>
- </div>
+ <!-- 3. 選択した食品はモーダル表示（2択アクション） -->
 
  <!-- 4. 食品の手動登録（マイメニュー登録＋JAN紐付け対応） -->
  <div class="card hidden" id="customFoodCard">
@@ -449,6 +436,26 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   <div class="row" style="gap:6px;margin-top:6px">
    <input id="manualJanInput" type="text" inputmode="numeric" placeholder="JANコードを手入力（例: 490...）" style="margin:0">
    <button type="button" style="white-space:nowrap" onclick="lookupJanCode(document.getElementById('manualJanInput').value)">照合</button>
+  </div>
+ </div>
+</div>
+
+<!-- 選択した食品の分量調整・登録モーダル（2択アクション） -->
+<div id="selectedFoodModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="selectedFoodModalTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="selectedFoodModalTitle" style="margin:0">選択した食品を登録</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeSelectedFoodModal()">閉じる</button>
+  </div>
+  <div id="selectedFood" class="pill" style="display:inline-block;margin-bottom:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+  <label>商品名（マイメニュー登録・記録時に変更可能）</label>
+  <input id="selectedFoodName" type="text" placeholder="商品名を入力" oninput="onSelectedFoodNameInput()">
+  <label>重量（g）</label>
+  <input id="foodGrams" type="number" min="0" value="100">
+  <div class="small" id="foodPreview" style="background:#f5f8f9;padding:8px 10px;border-radius:9px;margin-top:4px">栄養値の目安がここに表示されます</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+   <button type="button" onclick="addMeal()">① 食事に追加</button>
+   <button type="button" id="saveSelectedToMenuBtn" class="secondary" onclick="saveSelectedToMyMenu()">② マイメニュー登録</button>
   </div>
  </div>
 </div>
@@ -1272,12 +1279,19 @@ function selectCandidateById(source,id){
  applySelectedFood(item,item.defaultGrams||item.base||100);
 }
 
+function openSelectedFoodModal(){
+ document.getElementById('selectedFoodModal')?.classList.remove('hidden');
+}
+
+function closeSelectedFoodModal(){
+ document.getElementById('selectedFoodModal')?.classList.add('hidden');
+}
+
 function updateSelectedSummaryAndMenuButton(){
  const el=document.getElementById('selectedFood');
  const btn=document.getElementById('saveSelectedToMenuBtn');
  if(!selected){
-  if(el)el.textContent='「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください';
-  btn?.classList.add('hidden');
+  if(el)el.textContent='';
   return;
  }
  const currentName=String(selected.name||'').trim();
@@ -1285,7 +1299,10 @@ function updateSelectedSummaryAndMenuButton(){
  const alreadyInMenu=currentName&&db.customFoods.some(f=>
   (selected.jan&&String(f.jan||'').trim()===selected.jan)||f.name===currentName
  );
- btn?.classList.toggle('hidden',alreadyInMenu);
+ if(btn){
+  btn.disabled=Boolean(alreadyInMenu);
+  btn.textContent=alreadyInMenu?'② マイメニュー登録済':'② マイメニュー登録';
+ }
 }
 
 function onSelectedFoodNameInput(){
@@ -1320,6 +1337,7 @@ function applySelectedFood(item,grams=100){
  document.getElementById('foodGrams').value=fmt(grams);
  updateSelectedSummaryAndMenuButton();
  previewFood();
+ openSelectedFoodModal();
 }
 
 function saveSelectedToMyMenu(){
@@ -1345,7 +1363,8 @@ function saveSelectedToMyMenu(){
  updateSelectedSummaryAndMenuButton();
  renderAll();
  renderFoodCandidates();
- alert(`「${selected.name}」をマイメニューに保存しました`);
+ closeSelectedFoodModal();
+ alert(`「${selected.name}」をマイメニューに登録しました`);
 }
 
 function previewFood(){
@@ -1360,6 +1379,9 @@ function addMeal(){
  if(!selected)return alert('食品を選択してください');
  const g=Number(document.getElementById('foodGrams').value);
  if(!(g>0))return alert('重量を入力してください');
+ const typedName=String(document.getElementById('selectedFoodName')?.value ?? selected.name ?? '').trim();
+ if(!typedName)return alert('商品名を入力してください');
+ selected.name=typedName;
  const ratio=g/100;
  const targetMealDate=(document.getElementById('foodHistoryDate')?.value)||today();
  db.meals.push({
@@ -1386,6 +1408,7 @@ function addMeal(){
  webSearchSource='';
  document.getElementById('foodGrams').value=100;
  document.getElementById('foodPreview').textContent='栄養値の目安がここに表示されます';
+ closeSelectedFoodModal();
  renderAll();
  renderFoodCandidates();
  alert('食事を記録しました');
@@ -1506,18 +1529,17 @@ async function lookupJanCode(rawCode){
  const inMenu=db.customFoods.find(f=>String(f.jan||'').trim()===code);
  if(inMenu){
   applySelectedFood(inMenu,inMenu.base||100);
-  alert(`マイメニューから「${inMenu.name}」を選択しました`);
   return;
  }
 
  const inHist=getHistoryCandidates().find(f=>String(f.jan||'').trim()===code);
  if(inHist){
   applySelectedFood(inHist,inHist.defaultGrams||100);
-  alert(`過去の履歴から「${inHist.name}」を選択しました`);
   return;
  }
 
- document.getElementById('selectedFood').textContent=`JAN:${code} をWebデータベースから検索中...`;
+ const sEl=document.getElementById('selectedFood');
+ if(sEl)sEl.textContent=`JAN:${code} をWebデータベースから検索中...`;
  try{
   const res=await fetchWithTimeout(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,product_name_ja,generic_name,generic_name_ja,brands,quantity,nutriments`,{},4000);
   if(res.ok){
@@ -1526,14 +1548,14 @@ async function lookupJanCode(rawCode){
     const webFood=normalizeOffProduct({...data.product,code});
     if(webFood){
      applySelectedFood(webFood,webFood.defaultGrams||100);
-     alert(`Webデータベースから「${webFood.name}」を取得しました！栄養値を確認して追加してください。`);
      return;
     }
    }
   }
  }catch(_){}
 
- document.getElementById('selectedFood').textContent='「過去の履歴」「マイメニュー」「Web検索」から選択するか、バーコードを読み取ってください';
+ const sEl2=document.getElementById('selectedFood');
+ if(sEl2)sEl2.textContent='';
  const janInput=document.getElementById('customJan');
  if(janInput)janInput.value=code;
  focusCustomFoodForm();
