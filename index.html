@@ -162,15 +162,15 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 
  <div class="card">
-  <h3 style="margin-bottom:4px">日々の体重を記録</h3>
+  <h3 style="margin-bottom:4px">体重記録</h3>
   <div class="compact-weight-form">
    <div>
     <label>日付</label>
-    <input id="homeWeightDate" type="date">
+    <input id="homeWeightDate" type="date" onchange="syncHomeWeightPlaceholder()">
    </div>
    <div>
     <label>体重（kg）</label>
-    <input id="homeWeightInput" type="number" step=".1" min="0" placeholder="任意">
+    <input id="homeWeightInput" type="number" step=".1" min="0" placeholder="未入力">
    </div>
    <button onclick="saveHomeWeight()">保存</button>
   </div>
@@ -743,7 +743,7 @@ function today(){return new Date().toLocaleDateString('sv-SE')}
 function fmt(n){return (Math.round((Number(n)||0)*10)/10).toString()}
 
 document.getElementById('today').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-document.getElementById('homeWeightDate').value=today();
+document.getElementById('homeWeightDate').value=today();syncHomeWeightPlaceholder();
 document.getElementById('trainingDate').value=today();
 document.getElementById('measureDate').value=today();
 if(document.getElementById('foodHistoryDate'))document.getElementById('foodHistoryDate').value=today();
@@ -1954,6 +1954,15 @@ function saveMenuWorkout(){
  alert(`${recordsToSave.length}種目のトレーニングを保存しました！`);
 }
 
+function syncHomeWeightPlaceholder(){
+ const dateEl=document.getElementById('homeWeightDate');
+ const inputEl=document.getElementById('homeWeightInput');
+ if(!dateEl||!inputEl)return;
+ const d=dateEl.value||today();
+ const found=(db.dailyWeights||[]).find(x=>x.date===d&&x.w!==null&&x.w!==undefined&&x.w!==''&&Number.isFinite(Number(x.w)));
+ inputEl.placeholder=found?`${fmt(found.w)}（入力済）`:'未入力';
+}
+
 function saveHomeWeight(){
  const date=document.getElementById('homeWeightDate').value;
  const rawW=document.getElementById('homeWeightInput').value;
@@ -3131,7 +3140,7 @@ function renderAll(){
  drawNutritionRadar(todayNutritionTotals);
  let dwSorted=[...db.dailyWeights].filter(x=>x.w!==null&&x.w!==undefined&&x.w!==''&&Number.isFinite(Number(x.w))).sort((a,b)=>b.date.localeCompare(a.date));
  let latest=dwSorted[0];
- document.getElementById('latestWeight').textContent=latest?fmt(latest.w):'未記録';
+ document.getElementById('latestWeight').textContent=latest?fmt(latest.w):'未記録';syncHomeWeightPlaceholder();
  const dwHistEl=document.getElementById('dailyWeightHistory');
  if(dwHistEl){
   dwHistEl.innerHTML=dwSorted.length?dwSorted.map(x=>`<div class="item row"><div><b>${esc(x.date)}</b>　<span>${fmt(x.w)} kg</span></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="openEditDailyWeightModal('${x.id}')">修正</button><button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="delItem('dailyWeights','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty" style="padding:10px">日々の体重記録はまだありません</div>';
