@@ -1,4 +1,4 @@
-const CACHE = 'bodylog-cache-v68';
+const CACHE = 'bodylog-cache-v69';
 const FILES = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const FILES = [
   './images/exercises/wrist-curl.jpg',
   './images/exercises/crunch.jpg',
   './images/exercises/lat-pulldown.jpg',
-  './images/exercises/seated-cable-row.jpg',
+  './images/exercises/seated-cable-low.jpg',
   './images/exercises/chest-press.jpg',
   './images/exercises/incline-chest-press.jpg',
   './images/exercises/seated-overhead-press.jpg',
