@@ -98,8 +98,9 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 .gym-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .gym-menu-card{background:#f7fafb;border:1.5px solid #dce4e8;border-radius:12px;padding:11px 11px 10px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:84px;color:var(--ink)}
 .gym-menu-card:active{transform:scale(.99)}
-.gym-menu-title{font-size:14px;font-weight:800;color:var(--navy);line-height:1.35;padding-right:22px}
+.gym-menu-title{font-size:14px;font-weight:800;color:var(--navy);line-height:1.35;padding-right:58px}
 .gym-menu-meta{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.gym-menu-edit{position:absolute;top:7px;right:34px;background:#edf2f4;color:var(--ink);border:0;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;line-height:1.2}
 .gym-menu-del{position:absolute;top:7px;right:7px;background:#fff0ef;color:#b33b32;border:0;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;line-height:1.2}
 .gym-breadcrumb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .gym-back-btn{background:#edf2f4;color:var(--ink);padding:7px 11px;font-size:12px;border-radius:9px}
@@ -296,7 +297,10 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   <div class="card">
    <div class="row" style="margin-bottom:6px;flex-wrap:wrap">
     <div>
-     <span class="pill" id="activeMenuCategoryBadge">メニュー</span>
+     <div style="display:flex;align-items:center;gap:6px">
+      <span class="pill" id="activeMenuCategoryBadge">メニュー</span>
+      <button type="button" class="secondary" style="padding:3px 8px;font-size:11px" onclick="openEditMenuModal(activeTrainingMenuId)">名称・カテゴリ編集</button>
+     </div>
      <h3 id="activeMenuTitle" style="margin:4px 0 0;font-size:17px">メニュー名</h3>
     </div>
     <div style="min-width:150px">
@@ -567,6 +571,33 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   <div class="actions" style="margin-top:6px">
    <button type="button" onclick="saveNewTrainingMenu()">メニューを作成</button>
    <button type="button" class="secondary" onclick="closeAddMenuModal()">キャンセル</button>
+  </div>
+ </div>
+</div>
+
+<!-- カスタムメニュー編集モーダル -->
+<div id="editMenuModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editMenuTitle">
+ <div class="scan-box">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editMenuTitle" style="margin:0">トレーニングメニューを編集</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditMenuModal()">閉じる</button>
+  </div>
+  <input id="editMenuId" type="hidden">
+  <label>メニュー名</label>
+  <input id="editMenuName" type="text" placeholder="例：ジム（胸・肩・腕）">
+  <label>場所・カテゴリ</label>
+  <select id="editMenuPlace">
+   <option value="ジム">ジム</option>
+   <option value="自宅">自宅</option>
+   <option value="カスタム">カスタム</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--ink);margin:4px 0 10px">
+   <input id="editMenuSyncHistory" type="checkbox" style="width:auto;margin:0">
+   過去のトレーニング履歴のメニュー名も新しい名称に更新する
+  </label>
+  <div class="actions" style="margin-top:6px">
+   <button type="button" onclick="saveEditedTrainingMenu()">変更を保存</button>
+   <button type="button" class="secondary" onclick="closeEditMenuModal()">キャンセル</button>
   </div>
  </div>
 </div>
@@ -1597,6 +1628,7 @@ function renderTrainingMenusLevel1(){
   const previewNames=exList.slice(0,3).map(e=>e.name).join('・')||'種目未設定';
   return `
    <div class="gym-menu-card" role="button" tabindex="0" onclick="openTrainingMenu('${m.id}')">
+    <button type="button" class="gym-menu-edit" title="メニュー編集" onclick="event.stopPropagation();openEditMenuModal('${m.id}')">✎</button>
     <button type="button" class="gym-menu-del" title="メニュー削除" onclick="event.stopPropagation();deleteTrainingMenu('${m.id}')">×</button>
     <div>
      <span class="gym-tag" style="display:inline-block;margin-bottom:4px">${esc(m.place||'メニュー')}</span>
@@ -1850,6 +1882,47 @@ function saveNewTrainingMenu(){
  closeAddMenuModal();
  renderTrainingMenusLevel1();
  openTrainingMenu(newMenu.id);
+}
+
+function openEditMenuModal(menuId){
+ const menu=(db.trainingMenus||[]).find(m=>m.id===menuId);
+ if(!menu)return;
+ document.getElementById('editMenuId').value=menu.id;
+ document.getElementById('editMenuName').value=menu.name||'';
+ const placeSel=document.getElementById('editMenuPlace');
+ const placeVal=menu.place||'ジム';
+ if(![...placeSel.options].some(o=>o.value===placeVal)){
+  const opt=document.createElement('option');
+  opt.value=placeVal;
+  opt.textContent=placeVal;
+  placeSel.appendChild(opt);
+ }
+ placeSel.value=placeVal;
+ document.getElementById('editMenuSyncHistory').checked=false;
+ document.getElementById('editMenuModal')?.classList.remove('hidden');
+}
+function closeEditMenuModal(){
+ document.getElementById('editMenuModal')?.classList.add('hidden');
+}
+function saveEditedTrainingMenu(){
+ const id=document.getElementById('editMenuId').value;
+ const menu=(db.trainingMenus||[]).find(m=>m.id===id);
+ if(!menu)return closeEditMenuModal();
+ const newName=document.getElementById('editMenuName').value.trim();
+ const newPlace=document.getElementById('editMenuPlace').value;
+ const syncHistory=document.getElementById('editMenuSyncHistory')?.checked;
+ if(!newName)return alert('メニュー名を入力してください');
+ const oldName=menu.name;
+ menu.name=newName;
+ menu.place=newPlace;
+ if(syncHistory&&oldName&&oldName!==newName){
+  (db.trainings||[]).forEach(t=>{
+   if(t.menuName===oldName)t.menuName=newName;
+  });
+ }
+ saveDB();
+ closeEditMenuModal();
+ renderAll();
 }
 
 function deleteTrainingMenu(menuId){
