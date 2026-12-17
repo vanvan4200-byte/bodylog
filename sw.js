@@ -1,4 +1,4 @@
-const CACHE = 'bodylog-cache-v73';
+const CACHE = 'bodylog-cache-v74';
 const FILES = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const FILES = [
   './images/exercises/seated-overhead-press.jpg',
   './images/exercises/leg-press.jpg'
   './images/exercises/crossbody-hammer-curl.jpg'
+  './images/exercises/barbell-curl.jpg'
 ];
 
 self.addEventListener('install', event => {
