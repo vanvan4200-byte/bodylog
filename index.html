@@ -629,6 +629,34 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
  </div>
 </div>
 
+<!-- メニュー内種目編集モーダル -->
+<div id="editMenuExerciseModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editMenuExTitle">
+ <div class="scan-box" style="max-height:90vh;overflow-y:auto">
+  <div class="row" style="margin-bottom:8px">
+   <h3 id="editMenuExTitle" style="margin:0">種目を編集</h3>
+   <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="closeEditMenuExerciseModal()">閉じる</button>
+  </div>
+  <input id="editMenuExIdx" type="hidden">
+  <label>部位</label>
+  <select id="editMenuExPart">
+   <option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option>
+  </select>
+  <label>種目名</label>
+  <input id="editMenuExName" list="exerciseList" placeholder="例：ベンチプレス">
+  <label>画像（スマホから選択）</label>
+  <input id="editMenuExImgFile" type="file" accept="image/*" onchange="onEditMenuExImgFileChange(event)">
+  <label>または画像URL / パス（空欄で自動判定）</label>
+  <input id="editMenuExImgUrl" type="text" placeholder="例：./images/exercises/bench-press.jpg" oninput="updateEditMenuExPreview()">
+  <div style="margin:6px 0;text-align:center">
+   <img id="editMenuExPreview" class="gym-motion-img hidden" alt="プレビュー">
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button type="button" class="secondary" onclick="clearEditMenuExImg()">画像を自動に戻す</button>
+   <button type="button" onclick="saveEditedMenuExercise()">変更を保存</button>
+  </div>
+ </div>
+</div>
+
 <!-- 筋トレ編集モーダル -->
 <div id="editTrainingModal" class="scan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editTrainingTitle">
  <div class="scan-box" style="max-height:90vh;overflow-y:auto">
@@ -1657,6 +1685,7 @@ function openTrainingMenu(menuId){
    exId:ex.id,
    part:ex.part||'全身',
    name:ex.name,
+   img:ex.img||'',
    sets:baseSets
   };
  });
@@ -1761,7 +1790,8 @@ function renderActiveMenuWorkout(){
   `).join('');
 
   const visual=getExerciseVisualMeta(ex.name,ex.part);
-  const imgTag=visual.img?`<img class="gym-motion-img" src="${esc(visual.img)}" alt="${esc(ex.name)} フォーム図解" loading="lazy" onerror="this.style.display='none'">`:'';
+  const displayImg=ex.img||visual.img;
+  const imgTag=displayImg?`<img class="gym-motion-img" src="${esc(displayImg)}" alt="${esc(ex.name)} フォーム図解" loading="lazy" onerror="this.style.display='none'">`:'';
   const visualHtml=`
    <div class="gym-ex-visual">
     ${imgTag}
@@ -1777,6 +1807,7 @@ function renderActiveMenuWorkout(){
       <span class="gym-ex-title" style="margin-left:5px">${esc(ex.name)}</span>
      </div>
      <div style="display:flex;gap:4px">
+      <button type="button" class="secondary" style="padding:4px 8px;font-size:11px" onclick="openEditMenuExerciseModal(${exIdx})">編集</button>
       <button type="button" class="secondary" style="padding:4px 8px;font-size:11px" onclick="addWorkoutSet(${exIdx})">＋セット</button>
       <button type="button" class="danger" style="padding:4px 8px;font-size:11px" onclick="removeExerciseFromMenu(${exIdx})">削除</button>
      </div>
@@ -1981,6 +2012,107 @@ function removeExerciseFromMenu(exIdx){
   saveDB();
  }
  renderActiveMenuWorkout();
+}
+
+let editMenuExPendingDataUrl='';
+
+function openEditMenuExerciseModal(exIdx){
+ const ex=activeWorkoutDraft[exIdx];
+ if(!ex)return;
+ editMenuExPendingDataUrl='';
+ document.getElementById('editMenuExIdx').value=String(exIdx);
+ document.getElementById('editMenuExPart').value=ex.part||'胸';
+ document.getElementById('editMenuExName').value=ex.name||'';
+ document.getElementById('editMenuExImgFile').value='';
+ const urlInput=document.getElementById('editMenuExImgUrl');
+ urlInput.value=(ex.img&&!ex.img.startsWith('data:'))?ex.img:'';
+ const prevImg=document.getElementById('editMenuExPreview');
+ const currentSrc=ex.img||getExerciseVisualMeta(ex.name,ex.part).img||'';
+ if(currentSrc){
+  prevImg.src=currentSrc;
+  prevImg.classList.remove('hidden');
+ }else{
+  prevImg.classList.add('hidden');
+ }
+ document.getElementById('editMenuExerciseModal')?.classList.remove('hidden');
+}
+
+function closeEditMenuExerciseModal(){
+ document.getElementById('editMenuExerciseModal')?.classList.add('hidden');
+}
+
+function onEditMenuExImgFileChange(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  editMenuExPendingDataUrl=String(reader.result||'');
+  const prevImg=document.getElementById('editMenuExPreview');
+  if(editMenuExPendingDataUrl){
+   prevImg.src=editMenuExPendingDataUrl;
+   prevImg.classList.remove('hidden');
+  }
+ };
+ reader.readAsDataURL(file);
+}
+
+function updateEditMenuExPreview(){
+ const url=document.getElementById('editMenuExImgUrl').value.trim();
+ const prevImg=document.getElementById('editMenuExPreview');
+ if(url){
+  editMenuExPendingDataUrl='';
+  prevImg.src=url;
+  prevImg.classList.remove('hidden');
+ }else if(!editMenuExPendingDataUrl){
+  prevImg.classList.add('hidden');
+ }
+}
+
+function clearEditMenuExImg(){
+ editMenuExPendingDataUrl='';
+ document.getElementById('editMenuExImgFile').value='';
+ document.getElementById('editMenuExImgUrl').value='';
+ const exIdx=Number(document.getElementById('editMenuExIdx').value);
+ const ex=activeWorkoutDraft[exIdx];
+ const autoSrc=ex?getExerciseVisualMeta(document.getElementById('editMenuExName').value||ex.name,document.getElementById('editMenuExPart').value||ex.part).img:'';
+ const prevImg=document.getElementById('editMenuExPreview');
+ if(autoSrc){
+  prevImg.src=autoSrc;
+  prevImg.classList.remove('hidden');
+ }else{
+  prevImg.classList.add('hidden');
+ }
+}
+
+function saveEditedMenuExercise(){
+ const exIdx=Number(document.getElementById('editMenuExIdx').value);
+ const ex=activeWorkoutDraft[exIdx];
+ const menu=(db.trainingMenus||[]).find(m=>m.id===activeTrainingMenuId);
+ if(!ex)return closeEditMenuExerciseModal();
+
+ const newPart=document.getElementById('editMenuExPart').value;
+ const newName=document.getElementById('editMenuExName').value.trim();
+ if(!newName)return alert('種目名を入力してください');
+
+ const urlVal=document.getElementById('editMenuExImgUrl').value.trim();
+ const newImg=editMenuExPendingDataUrl||urlVal||'';
+
+ ex.part=newPart;
+ ex.name=newName;
+ ex.img=newImg;
+
+ if(menu){
+  const menuEx=(menu.exercises||[]).find(x=>x.id===ex.exId);
+  if(menuEx){
+   menuEx.part=newPart;
+   menuEx.name=newName;
+   menuEx.img=newImg;
+  }
+  saveDB();
+ }
+ closeEditMenuExerciseModal();
+ renderActiveMenuWorkout();
+ renderTrainingMenusLevel1();
 }
 
 function saveMenuWorkout(){
