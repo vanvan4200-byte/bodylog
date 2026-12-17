@@ -615,7 +615,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   </select>
   <label>種目名</label>
   <input id="newMenuExName" list="exerciseList" placeholder="例：ダンベルプレス">
-  <datalist id="exerciseList"><option>ダンベルプレス</option><option>フロアプレス</option><option>腕立て伏せ</option><option>ワンハンドロー</option><option>ダンベルロー</option><option>ショルダープレス</option><option>サイドレイズ</option><option>アームカール</option><option>ハンマーカール</option><option>クロスボディハンマーカール</option><option>ゴブレットスクワット</option><option>ランジ</option><option>クランチ</option><option>ベンチプレス</option><option>ラットプルダウン</option><option>レッグプレス</option></datalist>
+  <datalist id="exerciseList"><option>ダンベルプレス</option><option>フロアプレス</option><option>腕立て伏せ</option><option>ワンハンドロー</option><option>ダンベルロー</option><option>ショルダープレス</option><option>サイドレイズ</option><option>アームカール</option><option>バーベルカール</option><option>ハンマーカール</option><option>クロスボディハンマーカール</option><option>ゴブレットスクワット</option><option>ランジ</option><option>クランチ</option><option>ベンチプレス</option><option>ラットプルダウン</option><option>レッグプレス</option></datalist>
   <div class="formgrid">
    <div><label>初期重量（kg）</label><input id="newMenuExKg" type="number" min="0" step=".5" value="10"></div>
    <div><label>初期回数（回）</label><input id="newMenuExReps" type="number" min="1" step="1" value="10"></div>
@@ -1677,6 +1677,7 @@ const EXERCISE_IMAGE_FILES={
  armCurl:'./images/exercises/dumbbell-arm-curl.jpg',
  squat:'./images/exercises/barbell-squat.jpg',
  bench:'./images/exercises/bench-press.jpg',
+ barbellCurl:'./images/exercises/barbell-curl.jpg',
  hammerCurl:'./images/exercises/dumbbell-hammer-curl.jpg',
  crossbodyHammerCurl:'./images/exercises/crossbody-hammer-curl.jpg',
  wristCurl:'./images/exercises/wrist-curl.jpg',
@@ -1694,6 +1695,7 @@ function getExerciseVisualMeta(name,part){
  if(/(クロスボディ|クロス|cross\s*-?\s*body).*(ハンマー|カール|hammer|curl)/.test(n))return {img:EXERCISE_IMAGE_FILES.crossbodyHammerCurl,tip:'肘を体の横に固定し、親指側を上にしたままダンベルを反対側の胸の前へ斜めに巻き上げる。'};
  if(/ハンマー/.test(n))return {img:EXERCISE_IMAGE_FILES.hammerCurl,tip:'肘を体の横に固定し、親指側を上にしたまま前腕を巻き上げる。'};
  if(/リストカール|手首/.test(n))return {img:EXERCISE_IMAGE_FILES.wristCurl,tip:'前腕を固定し、指先から手首を丁寧に巻き上げて前腕を収縮させる。'};
+ if(/(バーベル|barbell).*(カール|curl)/.test(n))return {img:EXERCISE_IMAGE_FILES.barbellCurl,tip:'脇を締めて肘を体の横に固定し、反動を使わずバーベルを肩の前まで巻き上げる。'};
  if(/カール|アーム/.test(n))return {img:EXERCISE_IMAGE_FILES.armCurl,tip:'肘を体の横に固定し、反動を使わず前腕を巻き上げる。'};
  if(/インクライン.*(チェスト|プレス)/.test(n))return {img:EXERCISE_IMAGE_FILES.inclineChestPress,tip:'肩甲骨を寄せて胸上部を張り、斜め上方向へハンドルを押し上げる。'};
  if(/チェストプレス|マシンプレス/.test(n))return {img:EXERCISE_IMAGE_FILES.chestPress,tip:'肩甲骨をシートにつけて胸を張り、まっすぐ前へ押し出す。'};
