@@ -615,7 +615,7 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   </select>
   <label>種目名</label>
   <input id="newMenuExName" list="exerciseList" placeholder="例：ダンベルプレス">
-  <datalist id="exerciseList"><option>ダンベルプレス</option><option>フロアプレス</option><option>腕立て伏せ</option><option>ワンハンドロー</option><option>ダンベルロー</option><option>ショルダープレス</option><option>サイドレイズ</option><option>アームカール</option><option>バーベルカール</option><option>ハンマーカール</option><option>クロスボディハンマーカール</option><option>ゴブレットスクワット</option><option>ランジ</option><option>クランチ</option><option>ベンチプレス</option><option>ラットプルダウン</option><option>レッグプレス</option></datalist>
+  <datalist id="exerciseList"><option>ダンベルプレス</option><option>フロアプレス</option><option>腕立て伏せ</option><option>ワンハンドロー</option><option>ダンベルロー</option><option>ショルダープレス</option><option>サイドレイズ</option><option>アームカール</option><option>バーベルカール</option><option>ハンマーカール</option><option>クロスボディハンマーカール</option><option>ゴブレットスクワット</option><option>ランジ</option><option>ブルガリアンスクワット</option><option>クランチ</option><option>ベンチプレス</option><option>ラットプルダウン</option><option>レッグプレス</option></datalist>
   <div class="formgrid">
    <div><label>初期重量（kg）</label><input id="newMenuExKg" type="number" min="0" step=".5" value="10"></div>
    <div><label>初期回数（回）</label><input id="newMenuExReps" type="number" min="1" step="1" value="10"></div>
@@ -1716,7 +1716,9 @@ const EXERCISE_IMAGE_FILES={
  chestPress:'./images/exercises/chest-press.jpg',
  inclineChestPress:'./images/exercises/incline-chest-press.jpg',
  overheadPress:'./images/exercises/seated-overhead-press.jpg',
- legPress:'./images/exercises/leg-press.jpg'
+ legPress:'./images/exercises/leg-press.jpg',
+ brazilianSquat:'./images/exercises/brazilian-squat.jpg',
+ shoulderPress:'./images/exercises/shoulder-press.jpg'
 };
 
 function getExerciseVisualMeta(name,part){
@@ -1731,7 +1733,9 @@ function getExerciseVisualMeta(name,part){
  if(/ベンチ|フロアプレス|ダンベルプレス|腕立て|プッシュアップ|push/.test(n)&&!/ショルダー|レッグ/.test(n))return {img:EXERCISE_IMAGE_FILES.bench,tip:'肩甲骨を寄せて胸を張り、胸の横から真上へ押し上げる。'};
  if(/ラット|プルダウン|懸垂|チンニング/.test(n))return {img:EXERCISE_IMAGE_FILES.pulldown,tip:'胸を張り、バーを鎖骨あたりへ引き下ろして背中で受け止める。'};
  if(/シーテッドロー|ローイング|ワンハンドロー|ダンベルロー|ロウ|ロー/.test(n))return {img:EXERCISE_IMAGE_FILES.seatedRow,tip:'胸を張り背筋を伸ばしたまま、肘を後ろへ引いて肩甲骨を寄せる。'};
- if(/オーバーヘッド|オーバヘッド|ショルダー|ミリタリー/.test(n))return {img:EXERCISE_IMAGE_FILES.overheadPress,tip:'体幹を締め、耳の横から頭上へまっすぐ押し上げる。'};
+ if(/ブルガリアン|ブラジリアン|bulgarian|brazilian/.test(n))return {img:EXERCISE_IMAGE_FILES.brazilianSquat,tip:'後ろ足の甲をベンチに乗せ、上体をやや前傾させて前脚の股関節と膝を深く曲げる。'};
+ if(/ショルダー|shoulder/.test(n))return {img:EXERCISE_IMAGE_FILES.shoulderPress,tip:'肩甲骨を安定させてシートに背中をつけ、肘がロックし切らない位置まで真上へ押し上げる。'};
+ if(/オーバーヘッド|オーバヘッド|ミリタリー/.test(n))return {img:EXERCISE_IMAGE_FILES.overheadPress,tip:'体幹を締め、耳の横から頭上へまっすぐ押し上げる。'};
  if(/レッグプレス/.test(n))return {img:EXERCISE_IMAGE_FILES.legPress,tip:'腰がシートから浮かない位置まで深く曲げ、かかと重心で押し出す。'};
  if(/スクワット|ランジ|脚/.test(n))return {img:EXERCISE_IMAGE_FILES.squat,tip:'背筋を伸ばしてお尻を後ろへ引き、太ももが床と平行までしゃがむ。'};
  if(/クランチ|腹筋|シットアップ|レッグレイズ/.test(n))return {img:EXERCISE_IMAGE_FILES.crunch,tip:'腰を床につけたまま、おへそを覗き込むように上体を丸める。'};
