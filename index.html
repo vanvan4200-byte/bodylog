@@ -400,7 +400,13 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 <section id="settings" class="page hidden">
  <h2>目標設定</h2>
  <div class="card">
-  <h3>ボディメイク目標</h3>
+  <details class="measurement-detail">
+   <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">ボディメイク目標・1日の栄養目標</h3>
+    <span class="small">一覧を開く ▾</span>
+   </summary>
+   <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+    <h3>ボディメイク目標</h3>
   <div class="formgrid">
    <div><label>目標体重（kg）</label><input id="targetWeightInput" type="number" step=".1" min="0" placeholder="例：63.0"></div>
    <div><label>目標体脂肪率（%）</label><input id="targetFatInput" type="number" step=".1" min="0" max="100" placeholder="例：12"></div>
@@ -418,10 +424,24 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
   </div>
   <button class="secondary" style="width:100%" onclick="saveGoals()">目標を保存</button>
   <div class="small" style="margin-top:9px">未設定の項目は空欄のままで構いません。目標はこのスマホ内に保存されます。</div>
+   </div>
+  </details>
  </div>
 
  <h2>設定・データ管理</h2>
- <div class="card"><h3>データのバックアップ</h3><p class="small">記録はこのスマホのブラウザ内に保存されます。ブラウザのデータ消去や端末変更で失われる場合があるため、定期的にバックアップしてください。</p><div class="actions"><button onclick="exportData()">バックアップを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button></div><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
+ <div class="card">
+  <details class="measurement-detail">
+   <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">データのバックアップ</h3>
+    <span class="small">一覧を開く ▾</span>
+   </summary>
+   <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+    <p class="small">記録はこのスマホのブラウザ内に保存されます。ブラウザのデータ消去や端末変更で失われる場合があるため、定期的にバックアップしてください。</p>
+    <div class="actions"><button onclick="exportData()">バックアップを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button></div>
+    <input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)">
+   </div>
+  </details>
+ </div>
  <div class="card">
   <details class="measurement-detail">
    <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
@@ -431,7 +451,18 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
    <div id="customFoodList" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);max-height:360px;overflow-y:auto"></div>
   </details>
  </div>
- <div class="card"><h3>データ削除</h3><p class="small">すべての記録を削除します。バックアップ後に実行してください。</p><button class="danger" onclick="clearData()">全データを削除</button></div>
+ <div class="card">
+  <details class="measurement-detail">
+   <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">データ削除</h3>
+    <span class="small">一覧を開く ▾</span>
+   </summary>
+   <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+    <p class="small">すべての記録を削除します。バックアップ後に実行してください。</p>
+    <button class="danger" onclick="clearData()">全データを削除</button>
+   </div>
+  </details>
+ </div>
  <div class="notice">BodyLog試作版：食品栄養値は参考値です。医療・栄養指導の代替ではありません。</div>
 </section>
 </main>
