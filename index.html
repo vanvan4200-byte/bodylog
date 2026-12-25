@@ -422,7 +422,15 @@ label{font-size:11px;color:var(--muted);font-weight:650}.formgrid{display:grid;g
 
  <h2>設定・データ管理</h2>
  <div class="card"><h3>データのバックアップ</h3><p class="small">記録はこのスマホのブラウザ内に保存されます。ブラウザのデータ消去や端末変更で失われる場合があるため、定期的にバックアップしてください。</p><div class="actions"><button onclick="exportData()">バックアップを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button></div><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
- <div class="card"><h3>マイメニュー（登録食品）</h3><div id="customFoodList"></div></div>
+ <div class="card">
+  <details class="measurement-detail">
+   <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">マイメニュー（登録食品） <span id="customFoodCount" class="small" style="font-weight:normal">（0件）</span></h3>
+    <span class="small">一覧を開く ▾</span>
+   </summary>
+   <div id="customFoodList" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);max-height:360px;overflow-y:auto"></div>
+  </details>
+ </div>
  <div class="card"><h3>データ削除</h3><p class="small">すべての記録を削除します。バックアップ後に実行してください。</p><button class="danger" onclick="clearData()">全データを削除</button></div>
  <div class="notice">BodyLog試作版：食品栄養値は参考値です。医療・栄養指導の代替ではありません。</div>
 </section>
@@ -3429,6 +3437,7 @@ function renderAll(){
  document.getElementById('fiberGoalInput').value=db.goals.fiber??21;
  document.getElementById('saltGoalInput').value=db.goals.salt??7.5;
  document.getElementById('targetWeightInput').value=db.goals.weight??'';document.getElementById('targetFatInput').value=db.goals.fat??'';document.getElementById('targetMuscleInput').value=db.goals.muscle??'';document.getElementById('targetDateInput').value=db.goals.date||'';
+ const cfCountEl=document.getElementById('customFoodCount');if(cfCountEl)cfCountEl.textContent=`（${db.customFoods.length}件）`;
  document.getElementById('customFoodList').innerHTML=db.customFoods.length?db.customFoods.map(x=>`<div class="item row"><div style="min-width:0"><div><b>${esc(x.name)}</b>${x.jan?` <span class="small">(${esc(x.jan)})</span>`:''}</div><div class="small">${fmt(x.kcal)}kcal・P${fmt(x.p)} F${fmt(x.f)} C${fmt(x.c)} 食物繊維${fmt(x.fiber)}g・塩分${fmt(x.salt)}g / 100g</div></div><div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="secondary" style="padding:7px 10px;font-size:12px" onclick="openEditCustomFoodModal('${x.id}')">編集</button><button type="button" class="danger" style="padding:7px 10px;font-size:12px" onclick="delItem('customFoods','${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">マイメニューはありません</div>';
  drawMealDailyChart();
  renderBodyCompositionChanges([...db.measurements].sort((a,b)=>a.date.localeCompare(b.date)));
